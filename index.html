@@ -16,7 +16,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   margin:0;background:var(--bg);color:var(--tx);
   font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding-bottom:92px;-webkit-tap-highlight-color:transparent
+  padding-bottom:96px;-webkit-tap-highlight-color:transparent
 }
 body::before{
   content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
@@ -41,7 +41,7 @@ nav{
   z-index:15
 }
 nav button{
-  flex:1 0 64px;min-height:46px;background:none;border:0;color:var(--mu);
+  flex:1 0 60px;min-height:46px;background:none;border:0;color:var(--mu);
   font:inherit;font-size:11px;font-weight:600;padding:6px 4px;border-radius:8px;cursor:pointer
 }
 nav button .i{display:block;font-size:18px;line-height:1.1;margin-bottom:2px}
@@ -59,7 +59,7 @@ h3{font-size:14px;margin:10px 0 6px}
 .stat span,.mu{color:var(--mu);font-size:13px}
 .sm{font-size:12px}
 .num{font-variant-numeric:tabular-nums}
-.pos{color:var(--em)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}
+.pos{color:var(--em)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}.info-tx{color:var(--cy)}
 .pill{
   display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;
   padding:2px 8px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);
@@ -68,14 +68,15 @@ h3{font-size:14px;margin:10px 0 6px}
 .pill.ok{color:var(--em);border-color:var(--emd);background:rgba(52,211,153,.09)}
 .pill.warn{color:var(--am);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
 .pill.bad{color:var(--rd);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+.pill.info{color:var(--cy);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:40px;background:var(--em);color:#04231a;border:0;border-radius:8px;
+  min-height:42px;background:var(--em);color:#04231a;border:0;border-radius:8px;
   padding:9px 14px;font:inherit;font-weight:700;cursor:pointer
 }
 .btn.alt{background:var(--s2);color:var(--tx);border:1px solid var(--bd)}
 .btn.danger{background:rgba(248,113,113,.14);color:var(--rd);border:1px solid rgba(248,113,113,.4)}
-.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{
   outline:2px solid var(--em);outline-offset:2px
@@ -83,8 +84,9 @@ h3{font-size:14px;margin:10px 0 6px}
 label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
 input,select,textarea{
   width:100%;background:var(--bg);color:var(--tx);
-  border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit
+  border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit;min-height:40px
 }
+textarea{min-height:76px}
 .f2{display:grid;gap:8px;grid-template-columns:1fr}
 @media(min-width:560px){.f2{grid-template-columns:1fr 1fr}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -102,6 +104,8 @@ th{color:var(--mu);font-weight:600;font-size:12px}
 }
 .pick-item{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
 .pick-item:first-child{border-top:0;padding-top:0;margin-top:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.seg button{min-height:36px}
 #toast{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:96px;background:var(--s2);color:var(--tx);border:1px solid var(--em);
@@ -115,7 +119,7 @@ th{color:var(--mu);font-weight:600;font-size:12px}
 }
 #gate .card{max-width:430px;width:100%}
 footer{
-  max-width:940px;margin:0 auto;padding:4px 14px 18px;
+  max-width:940px;margin:0 auto;padding:4px 14px 20px;
   font-size:12px;color:var(--mu)
 }
 details summary{cursor:pointer;font-weight:700;color:var(--em);list-style:none}
@@ -130,7 +134,7 @@ details summary::-webkit-details-marker{display:none}
     <p class="mu">TrustStake is a verified tipster marketplace, a personal pre-kickoff bet-receipt ledger, and a bookmaker trust index. We never accept wagers, hold betting balances, or place bets for you.</p>
     <p class="sm warn-tx">18+ only. Gambling involves financial risk and can be habit-forming. Only stake what you can afford to lose, and seek local support if needed.</p>
     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px">
-      <input type="checkbox" id="ag" style="width:auto;margin-top:3px">
+      <input type="checkbox" id="ag" style="width:auto;min-height:auto;margin-top:3px">
       <span>I confirm I am 18 or older and accept the non-custodial analytics terms.</span>
     </label>
     <div id="gate-err" class="sm neg" style="min-height:18px;margin-top:4px"></div>
@@ -139,7 +143,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 
 <header>
-  <div class="brand">Trust<b>Stake</b> <span class="sub-badge">MVP</span></div>
+  <div class="brand">Trust<b>Stake</b> <span class="sub-badge">Stage 2</span></div>
   <div class="hdr-r">
     <select id="role" style="width:auto;min-height:36px;padding:4px 8px;font-size:13px" aria-label="Active Role">
       <option value="buyer">Buyer</option>
@@ -156,14 +160,14 @@ details summary::-webkit-details-marker{display:none}
     <span>18+ only · Non-custodial analytics &amp; audit · Picks are opinions, not guaranteed profits.</span>
     <button class="btn sm alt" id="reset-demo">Reset demo data</button>
   </div>
-  <div style="margin-top:6px">Stage 1 prototype stores changes locally in your browser and simulates live odds feeds, OCR extraction, and payment rails.</div>
+  <div style="margin-top:6px">Stage 2 app build: full receipt statuses, tipster tier breakdown, interactive admin match settlement, and mobile UX polish.</div>
 </footer>
 
 <nav id="nav" aria-label="Primary navigation"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "truststake_stage1_v1";
+const STORAGE_KEY = "truststake_stage2_v1";
 const AGE_KEY = "ts-age";
 const H = 36e5, M = 6e4;
 const $ = s => document.querySelector(s);
@@ -183,7 +187,7 @@ function toast(m, isErr = false) {
   t.className = isErr ? "err" : "";
   t.style.display = "block";
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => { t.style.display = "none"; }, 3200);
+  toast.h = setTimeout(() => { t.style.display = "none"; }, 3400);
 }
 
 function cd(k) {
@@ -222,6 +226,13 @@ const status = e => e.fin
   ? ("Final " + e.hs + "-" + e.as)
   : (e.k <= Date.now() ? "Live / Kicked off" : "in " + cd(e.k));
 
+const receiptState = r => {
+  if (r.dis) return ["Disputed", "warn"];
+  if (r.oo === "won") return ["Won", "ok"];
+  if (r.oo === "lost") return ["Lost", "bad"];
+  return ["Pending", "info"];
+};
+
 async function mkHash(o) {
   return sha(JSON.stringify(o));
 }
@@ -243,7 +254,12 @@ function loadSaved() {
     if (!parsed || !Array.isArray(parsed.events) || !Array.isArray(parsed.picks) || !Array.isArray(parsed.receipts) || !parsed.tips) {
       return null;
     }
-    return parsed;
+    return {
+      rFilter: "all",
+      pubOpen: false,
+      ...parsed,
+      f: { sp: "", roi: "", min: "", pr: "", own: false, ...(parsed.f || {}) }
+    };
   } catch (_) {
     return null;
   }
@@ -260,6 +276,8 @@ async function makeSeed() {
     credits: 500,
     earn: 0,
     view: "dash",
+    rFilter: "all",
+    pubOpen: false,
     f: { sp: "", roi: "", min: "", pr: "", own: false },
     mq: "",
     vq: "",
@@ -383,12 +401,67 @@ const evOpts = fut => S.events
   .map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`)
   .join("");
 
+function shareSummaryText(r) {
+  const e = ev(r.e);
+  const [stLabel] = receiptState(r);
+  return `TrustStake Receipt ${r.id} | ${r.bk} | ${evn(e)} | ${r.sel} (${r.mk}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.cur} | Status: ${stLabel} | SHA-256: ${r.hash.slice(0, 16)}…`;
+}
+
+function settleEventNow(e, customHome = null, customAway = null) {
+  if (!e || e.fin) return false;
+  e.fin = true;
+  if (customHome !== null && customAway !== null && Number.isFinite(customHome) && Number.isFinite(customAway)) {
+    e.hs = Math.max(0, Math.round(customHome));
+    e.as = Math.max(0, Math.round(customAway));
+  } else if (e.sp === "Basketball") {
+    e.hs = 95 + Math.floor(Math.random() * 18);
+    e.as = 90 + Math.floor(Math.random() * 18);
+  } else {
+    e.hs = Math.floor(Math.random() * 4);
+    e.as = Math.floor(Math.random() * 4);
+  }
+
+  for (const p of S.picks) {
+    if (p.e !== e.id || p.st !== "pending") continue;
+    const w = won(p, e);
+    const t = S.tips[p.s];
+    p.st = w ? "won" : "lost";
+    if (t) {
+      t.n++;
+      t.os += Number(p.odds);
+      if (w) t.w++;
+      t.p += w ? (Number(p.odds) - 1) : -1;
+      t.form = ((w ? "W" : "L") + (t.form || "")).slice(0, 5);
+    }
+    for (const b of S.buys) {
+      if (b.p === p.id && b.st === "escrow") {
+        if (!w && p.g) {
+          S.credits += b.amt;
+          b.st = "refunded";
+        } else {
+          b.st = "released";
+          if (p.s === "you") S.earn += b.pay;
+        }
+      }
+    }
+  }
+
+  for (const r of S.receipts) {
+    if (r.e !== e.id || r.oo) continue;
+    r.oo = won(r, e) ? "won" : "lost";
+    r.uo = r.oo;
+  }
+
+  return true;
+}
+
 const V = {
   dash() {
     const mine = S.receipts.filter(r => r.user === "you");
     const esc_ = S.buys.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0);
     const nx = S.events.filter(e => e.k > Date.now()).sort((a, b) => a.k - b.k)[0];
     const topTips = Object.values(S.tips).filter(t => t.n).sort((a, b) => roi(b) - roi(a));
+    const you = S.tips.you;
     return `
       <div class="card hero">
         <div class="pill ok">Non-Custodial · Pre-Kickoff SHA-256</div>
@@ -405,6 +478,11 @@ const V = {
         <div class="card stat"><b class="num">${S.credits}</b><span>Platform credits</span></div>
         <div class="card stat"><b class="num">${esc_}</b><span>Credits in escrow</span></div>
         <div class="card stat"><b>${nx ? cd(nx.k) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
+      </div>
+      <div class="card">
+        <div class="row"><h2>Your tipster standing</h2>${badges(you)}</div>
+        <div style="margin-top:4px">${stats(you)}</div>
+        <div class="sm mu" style="margin-top:6px">Tiers unlock automatically as settled picks accrue: Standard (65%), Verified (20+ picks &amp; ROI &gt; 5% → 80%), Elite (50+ picks &amp; ROI &gt; 12% → 90%).</div>
       </div>
       <div class="card">
         <div class="row"><h2>Top tipsters by ROI</h2><span class="sm mu">20+ settled picks required for Verified</span></div>
@@ -439,10 +517,15 @@ const V = {
       return re && re.k > Date.now();
     });
 
+    const hasFilters = !!(q || f.sp || f.roi !== "" || f.min !== "" || f.pr || f.own);
+
     return `
       <h1>Marketplace</h1>
       <div class="card">
-        <label for="m-q">Search tipster, fixture, or market</label>
+        <div class="row">
+          <label for="m-q" style="margin:0">Search tipster, fixture, or market</label>
+          ${hasFilters ? '<button class="btn sm alt" data-act="clearFilters">Clear filters</button>' : ""}
+        </div>
         <input id="m-q" value="${esc(S.mq)}" placeholder="e.g. Arsenal, Amara, 1X2">
         <div class="f2">
           <div>
@@ -470,12 +553,12 @@ const V = {
           </div>
         </div>
         <label style="display:flex;gap:8px;align-items:center">
-          <input id="f-own" type="checkbox" style="width:auto"${f.own ? " checked" : ""}>
+          <input id="f-own" type="checkbox" style="width:auto;min-height:auto"${f.own ? " checked" : ""}>
           <span>Staked own money only</span>
         </label>
       </div>
 
-      <details class="card">
+      <details class="card"${S.pubOpen ? " open" : ""} id="pub-details">
         <summary>+ Publish a pre-kickoff pick</summary>
         <div class="f2">
           <div><label for="p-e">Event</label><select id="p-e">${evOpts(true) || '<option value="">No upcoming events</option>'}</select></div>
@@ -502,6 +585,7 @@ const V = {
         const t = S.tips[p.s] || { id: p.s, name: p.s, n: 0, w: 0, p: 0, os: 0, form: "" };
         const e = ev(p.e);
         const vis = p.acc === "free" || p.s === "you" || (e && e.k <= Date.now()) || S.buys.some(b => b.p === p.id);
+        const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
         return `
           <div class="card">
             <div class="row">
@@ -509,6 +593,7 @@ const V = {
               <span>
                 ${p.staked ? '<span class="pill ok">Staked own money</span>' : ""}
                 ${p.g ? '<span class="pill warn">Credit refund if missed</span>' : ""}
+                <span class="pill ${stCls}">${esc(p.st)}</span>
               </span>
             </div>
             <div style="margin-top:4px">${badges(t)}</div>
@@ -520,9 +605,9 @@ const V = {
             </div>
             <div class="${vis ? "mu" : "mu blur"}">${vis ? esc(p.an) : "Analysis unlocks after purchase or kickoff."}</div>
             <div class="row" style="margin-top:10px">
-              <span class="num">${p.acc === "free" ? "Free" : `${p.price} credits${p.acc === "sub" ? " / month" : ""}`} · <b>${esc(p.st)}</b></span>
+              <span class="num">${p.acc === "free" ? "Free" : `${p.price} credits${p.acc === "sub" ? " / month" : ""}`}</span>
               ${vis
-                ? '<span class="pill ok">Hash-locked</span>'
+                ? `<button class="btn sm alt" data-ver="pick-${p.id}">Inspect proof</button>`
                 : `<button class="btn sm" data-buy="${p.id}">Buy pick (${p.price} cr)</button>`}
             </div>
             <div class="hash" style="margin-top:6px">SHA-256 ${p.hash}</div>
@@ -533,8 +618,23 @@ const V = {
   },
 
   vault() {
-    const mine = S.receipts.filter(r => r.user === "you");
+    const allMine = S.receipts.filter(r => r.user === "you");
+    const rf = S.rFilter || "all";
+    const filtered = allMine.filter(r => {
+      const [st] = receiptState(r);
+      if (rf === "all") return true;
+      return st.toLowerCase() === rf;
+    });
     const opts = evOpts(true);
+
+    const counts = {
+      all: allMine.length,
+      pending: allMine.filter(r => receiptState(r)[0] === "Pending").length,
+      won: allMine.filter(r => receiptState(r)[0] === "Won").length,
+      lost: allMine.filter(r => receiptState(r)[0] === "Lost").length,
+      disputed: allMine.filter(r => receiptState(r)[0] === "Disputed").length
+    };
+
     return `
       <h1>Bet Vault</h1>
       <div class="card">
@@ -578,8 +678,16 @@ const V = {
         <p class="note">TrustStake records a timestamped SHA-256 proof of slips entered before kickoff. No betting funds are moved or held here.</p>
       </div>
       <div id="cert"></div>
-      <h2>Your locked receipts (${mine.length})</h2>
-      ${mine.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts locked under your account yet.</div>'}
+
+      <div class="row">
+        <h2 style="margin:0">Your locked receipts (${filtered.length}/${allMine.length})</h2>
+      </div>
+      <div class="seg" role="group" aria-label="Filter receipts by status">
+        ${[["all", "All"], ["pending", "Pending"], ["won", "Won"], ["lost", "Lost"], ["disputed", "Disputed"]].map(([k, lbl]) => `
+          <button class="btn sm ${rf === k ? "" : "alt"}" data-rfilt="${k}">${lbl} (${counts[k]})</button>
+        `).join("")}
+      </div>
+      ${filtered.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts in this status filter yet.</div>'}
     `;
   },
 
@@ -636,7 +744,7 @@ const V = {
           <button class="btn" data-act="look">Verify</button>
         </div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:10px">
-          <input type="checkbox" id="tmp" style="width:auto"${S.tamper ? " checked" : ""}>
+          <input type="checkbox" id="tmp" style="width:auto;min-height:auto"${S.tamper ? " checked" : ""}>
           <span>Simulate tampering (alters odds by +0.50 before recomputing hash)</span>
         </label>
       </div>
@@ -653,6 +761,8 @@ const V = {
   wallet() {
     const mine = S.buys;
     const myTips = S.picks.filter(p => p.s === "you");
+    const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
+    const futureEvents = S.events.filter(e => !e.fin && e.k > Date.now());
     return `
       <h1>Wallet &amp; Settlement</h1>
       <div class="g">
@@ -691,8 +801,31 @@ const V = {
 
       <div class="card">
         <h2>Settlement &amp; match results</h2>
-        <p class="mu">Settles any match whose kickoff has passed, updates pick and receipt outcomes, releases or refunds escrowed credits, and refreshes tipster stats. (Available in <b>Admin</b> role.)</p>
-        <button class="btn" data-act="settle">Run settlement now</button>
+        <p class="mu">Kicked-off unsettled matches ready for batch settlement: <b>${unsettledPast.length}</b>. You can also test-settle any open fixture with custom scores as <b>Admin</b>.</p>
+        <button class="btn" data-act="settle">Settle kicked-off matches (${unsettledPast.length})</button>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+          <h3>Admin custom score settlement</h3>
+          <div class="f2">
+            <div>
+              <label for="s-ev">Select unsettled match</label>
+              <select id="s-ev">
+                ${[...unsettledPast, ...futureEvents].map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`).join("") || '<option value="">All matches settled</option>'}
+              </select>
+            </div>
+            <div>
+              <label for="s-hs">Home score</label>
+              <input id="s-hs" type="number" min="0" value="2">
+            </div>
+            <div>
+              <label for="s-as">Away score</label>
+              <input id="s-as" type="number" min="0" value="1">
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm alt" data-act="settleOne">Settle selected match with score</button>
+          </div>
+        </div>
       </div>
 
       <div class="card tbl">
@@ -720,15 +853,19 @@ const V = {
 
 function certCard(r, full) {
   const e = ev(r.e);
+  const [stLabel, stCls] = receiptState(r);
   return `
     <div class="cert card" style="margin-top:10px">
       <div class="row" style="align-items:flex-start">
         <div style="flex:1;min-width:200px">
-          <b style="font-size:17px">Verified Bet Certificate</b>
+          <div class="row" style="justify-content:flex-start;gap:8px">
+            <b style="font-size:17px">Verified Bet Certificate</b>
+            <span class="pill ${stCls}">${esc(stLabel)}</span>
+          </div>
           <div class="num" style="font-weight:700">${esc(r.id)}</div>
           <div class="mu" style="margin-top:4px">
             ${esc(r.bk)} · code <b>${esc(r.code || "-")}</b><br>
-            ${esc(evn(e))} · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)}<br>
+            ${esc(evn(e))} (${e && e.fin ? `Final ${e.hs}-${e.as}` : esc(status(e || {}))}) · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)}<br>
             Stake ${esc(r.stake)} ${esc(r.cur)} · locked ${fmtUtc(r.at)}
           </div>
           <div style="margin-top:8px">
@@ -745,6 +882,7 @@ function certCard(r, full) {
         <div class="row" style="margin-top:10px">
           <button class="btn sm alt" data-ver="${esc(r.id)}">Open in verifier</button>
           <button class="btn sm alt" data-copy="${esc(r.id)}">Copy ID</button>
+          <button class="btn sm alt" data-share="${esc(r.id)}">Copy summary</button>
           ${r.oo && !r.dis ? `<button class="btn sm alt" data-dis="${esc(r.id)}">Flag a dispute</button>` : ""}
         </div>
         <div id="d-${esc(r.id)}"></div>
@@ -803,6 +941,14 @@ $("#nav").innerHTML = NAV.map(([k, l, i]) => `<button data-go="${k}"><span class
 const BAN = /(100\s*%\s*(sure|win|safe)|guarantee[d]?\s*(win|profit|return)|fixed\s*match|sure\s*win|can'?t\s*lose|risk[- ]?free)/i;
 
 const acts = {
+  clearFilters() {
+    S.mq = "";
+    S.f = { sp: "", roi: "", min: "", pr: "", own: false };
+    persist();
+    render();
+    toast("Cleared marketplace filters.");
+  },
+
   async pub() {
     if (S.role !== "seller") return toast("Switch role to Seller to publish picks.", true);
     const e = ev(+$("#p-e").value);
@@ -841,6 +987,7 @@ const acts = {
       hash: await mkHash(o),
       st: "pending"
     });
+    S.pubOpen = false;
     persist();
     toast("Pick locked with hash " + S.picks[0].hash.slice(0, 10) + "…");
     render();
@@ -880,6 +1027,7 @@ const acts = {
     };
 
     S.receipts.unshift(r);
+    S.rFilter = "all";
     persist();
     render();
     const certBox = $("#cert");
@@ -910,55 +1058,34 @@ const acts = {
     let settledEvents = 0;
 
     for (const e of S.events) {
-      if (e.fin || e.k > Date.now()) continue;
-      e.fin = true;
-      if (e.sp === "Basketball") {
-        e.hs = 95 + Math.floor(Math.random() * 18);
-        e.as = 90 + Math.floor(Math.random() * 18);
-      } else {
-        e.hs = Math.floor(Math.random() * 4);
-        e.as = Math.floor(Math.random() * 4);
+      if (!e.fin && e.k <= Date.now() && settleEventNow(e)) {
+        settledEvents++;
       }
-      settledEvents++;
-    }
-
-    for (const p of S.picks) {
-      const e = ev(p.e);
-      if (!e || !e.fin || p.st !== "pending") continue;
-      const w = won(p, e);
-      const t = S.tips[p.s];
-      p.st = w ? "won" : "lost";
-      if (t) {
-        t.n++;
-        t.os += Number(p.odds);
-        if (w) t.w++;
-        t.p += w ? (Number(p.odds) - 1) : -1;
-        t.form = ((w ? "W" : "L") + (t.form || "")).slice(0, 5);
-      }
-      for (const b of S.buys) {
-        if (b.p === p.id && b.st === "escrow") {
-          if (!w && p.g) {
-            S.credits += b.amt;
-            b.st = "refunded";
-          } else {
-            b.st = "released";
-            if (p.s === "you") S.earn += b.pay;
-          }
-        }
-      }
-    }
-
-    for (const r of S.receipts) {
-      const e = ev(r.e);
-      if (!e || !e.fin || r.oo) continue;
-      r.oo = won(r, e) ? "won" : "lost";
-      r.uo = r.oo;
     }
 
     persist();
     toast(settledEvents
       ? (settledEvents + " event(s) settled; records and trust scores updated.")
       : "No kicked-off unsettled events to settle right now.");
+    render();
+  },
+
+  settleOne() {
+    if (S.role !== "admin") return toast("Switch role to Admin to settle matches.", true);
+    const evSel = $("#s-ev");
+    if (!evSel || !evSel.value) return toast("Select an unsettled match first.", true);
+    const e = ev(+evSel.value);
+    if (!e || e.fin) return toast("Match is already settled.", true);
+
+    const hs = +$("#s-hs").value;
+    const as = +$("#s-as").value;
+    if (!Number.isFinite(hs) || !Number.isFinite(as) || hs < 0 || as < 0) {
+      return toast("Enter valid non-negative home and away scores.", true);
+    }
+
+    settleEventNow(e, hs, as);
+    persist();
+    toast(`Settled ${evn(e)} (${Math.round(hs)}-${Math.round(as)}).`);
     render();
   }
 };
@@ -972,7 +1099,7 @@ function render() {
 }
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-dis],[data-sub]");
+  const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-share],[data-dis],[data-sub],[data-rfilt]");
   if (!t) return;
   const d = t.dataset;
 
@@ -983,6 +1110,10 @@ document.addEventListener("click", async e => {
     window.scrollTo(0, 0);
   } else if (d.act && acts[d.act]) {
     await acts[d.act]();
+  } else if (d.rfilt) {
+    S.rFilter = d.rfilt;
+    persist();
+    render();
   } else if (d.buy) {
     if (S.role !== "buyer") return toast("Switch role to Buyer to purchase picks.", true);
     const p = S.picks.find(q => q.id == d.buy);
@@ -1016,6 +1147,16 @@ document.addEventListener("click", async e => {
     } catch (_) {
       toast("ID: " + d.copy);
     }
+  } else if (d.share) {
+    const r = S.receipts.find(q => q.id === d.share);
+    if (!r) return;
+    const summary = shareSummaryText(r);
+    try {
+      await navigator.clipboard.writeText(summary);
+      toast("Copied receipt summary for sharing.");
+    } catch (_) {
+      toast(summary);
+    }
   } else if (d.dis) {
     const slot = $("#d-" + CSS.escape(d.dis));
     if (!slot) return;
@@ -1048,6 +1189,13 @@ document.addEventListener("click", async e => {
     render();
   }
 });
+
+document.addEventListener("toggle", e => {
+  if (e.target && e.target.id === "pub-details") {
+    S.pubOpen = !!e.target.open;
+    persist();
+  }
+}, true);
 
 document.addEventListener("change", e => {
   const target = e.target;
