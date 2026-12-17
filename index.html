@@ -3,20 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TrustStake – Verified Tipster Marketplace &amp; Bet Vault</title>
+<title>SlipVault – Stadium Proof Ledger &amp; Tipster Arena</title>
 <style>
 :root{
-  --bg:#0b1218;--s1:#121c25;--s2:#1a2733;--bd:#27384a;--tx:#e6edf3;--mu:#8fa3b5;
-  --em:#34d399;--emd:#065f46;--rd:#f87171;--am:#fbbf24;--cy:#38bdf8;
+  --bg:#080c14;--s1:#0f1624;--s2:#172236;--s3:#1e2d47;
+  --bd:rgba(148,163,184,.16);--bd-hi:rgba(34,211,238,.42);
+  --tx:#f1f5f9;--mu:#94a3b8;
+  --cy:#22d3ee;--cy-d:rgba(34,211,238,.12);
+  --li:#a3e635;--li-d:rgba(163,230,53,.13);
+  --vi:#a78bfa;--vi-d:rgba(167,139,250,.14);
+  --rd:#fb7185;--rd-d:rgba(251,113,133,.14);
+  --am:#fbbf24;--am-d:rgba(251,191,36,.14);
   color-scheme:dark;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:inherit}
 body{
-  margin:0;background:var(--bg);color:var(--tx);
+  margin:0;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -8%,rgba(34,211,238,.16),transparent 65%),
+    radial-gradient(ellipse 65% 35% at 92% 18%,rgba(167,139,250,.11),transparent 60%),
+    var(--bg);
+  color:var(--tx);
   font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding-bottom:96px;-webkit-tap-highlight-color:transparent
+  padding-bottom:98px;min-height:100vh;-webkit-tap-highlight-color:transparent
 }
 body::before{
   content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
@@ -24,128 +35,181 @@ body::before{
 }
 header{
   position:sticky;top:env(safe-area-inset-top,0px);z-index:15;
-  background:rgba(18,28,37,.96);backdrop-filter:blur(8px);
+  background:rgba(15,22,36,.88);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--bd);
   display:flex;align-items:center;justify-content:space-between;
   padding:10px 14px;gap:10px
 }
-.brand{font-weight:800;font-size:18px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
-.brand b{color:var(--em)}
-.sub-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--s2);color:var(--mu);border:1px solid var(--bd)}
+.brand{font-weight:900;font-size:19px;letter-spacing:-.5px;display:flex;align-items:center;gap:7px}
+.brand-mark{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--cy),var(--li));color:#051018;
+  font-size:13px;font-weight:900;box-shadow:0 0 18px rgba(34,211,238,.35)
+}
+.brand b{
+  background:linear-gradient(90deg,var(--cy),var(--li));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.sub-badge{
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  padding:2px 7px;border-radius:99px;background:var(--vi-d);color:var(--vi);
+  border:1px solid rgba(167,139,250,.35)
+}
 .hdr-r{display:flex;align-items:center;gap:8px}
-main{max-width:940px;margin:0 auto;padding:14px}
+main{max-width:960px;margin:0 auto;padding:14px}
 nav{
-  position:fixed;left:0;right:0;bottom:0;background:rgba(18,28,37,.97);
-  backdrop-filter:blur(8px);border-top:1px solid var(--bd);
+  position:fixed;left:0;right:0;bottom:0;
+  background:rgba(15,22,36,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--bd);
   display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
   z-index:15
 }
 nav button{
-  flex:1 0 60px;min-height:46px;background:none;border:0;color:var(--mu);
-  font:inherit;font-size:11px;font-weight:600;padding:6px 4px;border-radius:8px;cursor:pointer
+  flex:1 0 60px;min-height:48px;background:none;border:0;color:var(--mu);
+  font:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:10px;cursor:pointer;
+  transition:transform .14s ease,background .15s ease,color .15s ease
 }
+nav button:active{transform:scale(.95)}
 nav button .i{display:block;font-size:18px;line-height:1.1;margin-bottom:2px}
-nav button.on{color:var(--em);background:var(--s2)}
-h1{font-size:22px;margin:4px 0 12px;letter-spacing:-.4px;line-height:1.2}
-h2{font-size:16px;margin:0 0 8px;line-height:1.3}
-h3{font-size:14px;margin:10px 0 6px}
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+nav button.on{
+  color:#051018;background:linear-gradient(135deg,var(--cy),var(--li));
+  box-shadow:0 4px 16px rgba(34,211,238,.28)
+}
+h1{font-size:23px;margin:6px 0 10px;letter-spacing:-.5px;line-height:1.18;font-weight:900}
+h2{font-size:16px;margin:0 0 8px;line-height:1.3;font-weight:800;letter-spacing:-.2px}
+h3{font-size:14px;margin:10px 0 6px;font-weight:700}
+.card{
+  background:var(--s1);border:1px solid var(--bd);border-radius:16px;
+  padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.22)
+}
 .hero{
-  border-radius:16px;border-color:var(--emd);
-  background:linear-gradient(155deg,#102e27 0%,var(--s1) 62%)
+  border-radius:20px;border:1px solid var(--bd-hi);
+  background:
+    radial-gradient(circle at 88% 18%,rgba(163,230,53,.16),transparent 45%),
+    radial-gradient(circle at 12% 85%,rgba(167,139,250,.18),transparent 50%),
+    linear-gradient(145deg,#112238 0%,var(--s1) 68%);
+  position:relative;overflow:hidden
 }
 .g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
-.stat b{display:block;font-size:22px;line-height:1.2}
+.stat{background:linear-gradient(180deg,var(--s2),var(--s1));border-radius:14px}
+.stat b{display:block;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.4px}
 .stat span,.mu{color:var(--mu);font-size:13px}
 .sm{font-size:12px}
 .num{font-variant-numeric:tabular-nums}
-.pos{color:var(--em)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}.info-tx{color:var(--cy)}
+.pos{color:var(--li)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}.info-tx{color:var(--cy)}
 .pill{
-  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;
-  padding:2px 8px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);
-  margin:0 4px 4px 0
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;
+  padding:3px 9px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);
+  margin:0 4px 4px 0;letter-spacing:.01em
 }
-.pill.ok{color:var(--em);border-color:var(--emd);background:rgba(52,211,153,.09)}
-.pill.warn{color:var(--am);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
-.pill.bad{color:var(--rd);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
-.pill.info{color:var(--cy);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.08)}
+.pill.ok{color:var(--li);border-color:rgba(163,230,53,.38);background:var(--li-d)}
+.pill.warn{color:var(--am);border-color:rgba(251,191,36,.38);background:var(--am-d)}
+.pill.bad{color:var(--rd);border-color:rgba(251,113,133,.38);background:var(--rd-d)}
+.pill.info{color:var(--cy);border-color:rgba(34,211,238,.38);background:var(--cy-d)}
+.pill.vi{color:var(--vi);border-color:rgba(167,139,250,.38);background:var(--vi-d)}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:42px;background:var(--em);color:#04231a;border:0;border-radius:8px;
-  padding:9px 14px;font:inherit;font-weight:700;cursor:pointer
+  min-height:42px;
+  background:linear-gradient(135deg,var(--cy),var(--li));
+  color:#051018;border:0;border-radius:11px;
+  padding:9px 15px;font:inherit;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 14px rgba(34,211,238,.22);
+  transition:transform .13s ease,box-shadow .15s ease
 }
-.btn.alt{background:var(--s2);color:var(--tx);border:1px solid var(--bd)}
-.btn.danger{background:rgba(248,113,113,.14);color:var(--rd);border:1px solid rgba(248,113,113,.4)}
-.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active{transform:scale(.97)}
+.btn.alt{
+  background:var(--s2);color:var(--tx);border:1px solid var(--bd);box-shadow:none
+}
+.btn.alt:hover{border-color:var(--bd-hi)}
+.btn.danger{background:var(--rd-d);color:var(--rd);border:1px solid rgba(251,113,133,.4);box-shadow:none}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{
-  outline:2px solid var(--em);outline-offset:2px
+  outline:2px solid var(--cy);outline-offset:2px
 }
-label{display:block;font-size:13px;color:var(--mu);margin:8px 0 4px}
+label{display:block;font-size:13px;color:var(--mu);margin:9px 0 4px;font-weight:600}
 input,select,textarea{
   width:100%;background:var(--bg);color:var(--tx);
-  border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit;min-height:40px
+  border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font:inherit;min-height:42px
 }
-textarea{min-height:76px}
-.f2{display:grid;gap:8px;grid-template-columns:1fr}
+textarea{min-height:78px}
+.f2{display:grid;gap:9px;grid-template-columns:1fr}
 @media(min-width:560px){.f2{grid-template-columns:1fr 1fr}}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.blur{filter:blur(6px);user-select:none}
-.hash{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;color:var(--mu)}
+.blur{filter:blur(7px);user-select:none}
+.hash{
+  font:12px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;
+  color:var(--mu);background:rgba(8,12,20,.65);padding:7px 9px;border-radius:9px;
+  border:1px solid rgba(148,163,184,.1)
+}
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--bd);font-size:13px;white-space:nowrap}
-th{color:var(--mu);font-weight:600;font-size:12px}
-.cert{border:2px solid var(--em);border-radius:14px;padding:14px;background:var(--s2)}
-.qr{background:#fff;color:#0b1218;padding:6px;border-radius:8px;width:92px;height:92px;flex:none}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd);font-size:13px;white-space:nowrap}
+th{color:var(--mu);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.cert{
+  border:1.5px solid var(--cy);border-radius:18px;padding:15px;
+  background:linear-gradient(150deg,rgba(34,211,238,.08),var(--s2) 45%,var(--s1))
+}
+.qr{background:#fff;color:#080c14;padding:6px;border-radius:10px;width:92px;height:92px;flex:none}
 .note{
   font-size:12.5px;color:var(--mu);border-left:3px solid var(--am);
-  background:rgba(251,191,36,.05);padding:8px 10px;border-radius:0 8px 8px 0;margin:10px 0
+  background:var(--am-d);padding:9px 11px;border-radius:0 10px 10px 0;margin:10px 0
 }
 .pick-item{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
 .pick-item:first-child{border-top:0;padding-top:0;margin-top:0}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .seg button{min-height:36px}
+.bar-track{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd);margin-top:5px}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--li))}
+.schema-box{
+  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;
+  background:var(--bg);border:1px solid var(--bd);border-radius:12px;
+  padding:11px;overflow-x:auto;color:#cbd5e1;white-space:pre
+}
 #toast{
   position:fixed;left:50%;transform:translateX(-50%);
-  bottom:96px;background:var(--s2);color:var(--tx);border:1px solid var(--em);
-  padding:10px 14px;border-radius:10px;z-index:40;max-width:92%;
-  display:none;box-shadow:0 10px 25px rgba(0,0,0,.45);font-size:13.5px;font-weight:600
+  bottom:98px;background:var(--s2);color:var(--tx);border:1.5px solid var(--cy);
+  padding:10px 15px;border-radius:12px;z-index:40;max-width:92%;
+  display:none;box-shadow:0 12px 28px rgba(0,0,0,.55);font-size:13.5px;font-weight:700
 }
 #toast.err{border-color:var(--rd);color:#fecaca}
 #gate{
-  position:fixed;inset:0;background:rgba(5,10,14,.97);z-index:50;
+  position:fixed;inset:0;background:rgba(5,8,15,.97);backdrop-filter:blur(10px);z-index:50;
   display:flex;align-items:center;justify-content:center;padding:18px
 }
-#gate .card{max-width:430px;width:100%}
+#gate .card{max-width:440px;width:100%}
 footer{
-  max-width:940px;margin:0 auto;padding:4px 14px 20px;
+  max-width:960px;margin:0 auto;padding:6px 14px 22px;
   font-size:12px;color:var(--mu)
 }
-details summary{cursor:pointer;font-weight:700;color:var(--em);list-style:none}
+details summary{cursor:pointer;font-weight:800;color:var(--cy);list-style:none}
 details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
 <div id="gate">
-  <div class="card">
-    <div class="brand" style="margin-bottom:8px">Trust<b>Stake</b> <span class="sub-badge">18+ Check</span></div>
-    <h1>Independent sports analytics &amp; bet proof</h1>
-    <p class="mu">TrustStake is a verified tipster marketplace, a personal pre-kickoff bet-receipt ledger, and a bookmaker trust index. We never accept wagers, hold betting balances, or place bets for you.</p>
-    <p class="sm warn-tx">18+ only. Gambling involves financial risk and can be habit-forming. Only stake what you can afford to lose, and seek local support if needed.</p>
+  <div class="card hero">
+    <div class="brand" style="margin-bottom:8px">
+      <span class="brand-mark">SV</span>Slip<b>Vault</b> <span class="sub-badge">18+ Entry</span>
+    </div>
+    <h1>Lock your slip before the whistle.</h1>
+    <p class="mu">SlipVault is a pre-kickoff bet-receipt vault, a verified tipster arena, and a bookmaker trust index. Zero custody — we never take wagers or hold betting balances.</p>
+    <p class="sm warn-tx">18+ only. Sports wagering carries real financial risk and can become habit-forming. Stake responsibly and use local support resources if needed.</p>
     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px">
       <input type="checkbox" id="ag" style="width:auto;min-height:auto;margin-top:3px">
-      <span>I confirm I am 18 or older and accept the non-custodial analytics terms.</span>
+      <span>I confirm I am 18+ and agree to SlipVault’s non-custodial proof terms.</span>
     </label>
     <div id="gate-err" class="sm neg" style="min-height:18px;margin-top:4px"></div>
-    <button class="btn" style="width:100%;margin-top:6px" id="agb">Continue to TrustStake</button>
+    <button class="btn" style="width:100%;margin-top:6px" id="agb">Enter SlipVault</button>
   </div>
 </div>
 
 <header>
-  <div class="brand">Trust<b>Stake</b> <span class="sub-badge">Stage 2</span></div>
+  <div class="brand">
+    <span class="brand-mark">SV</span>Slip<b>Vault</b> <span class="sub-badge">Stage 3</span>
+  </div>
   <div class="hdr-r">
-    <select id="role" style="width:auto;min-height:36px;padding:4px 8px;font-size:13px" aria-label="Active Role">
+    <select id="role" style="width:auto;min-height:36px;padding:4px 9px;font-size:13px;border-radius:9px" aria-label="Active Role">
       <option value="buyer">Buyer</option>
       <option value="seller">Seller</option>
       <option value="admin">Admin</option>
@@ -157,18 +221,19 @@ details summary::-webkit-details-marker{display:none}
 
 <footer>
   <div class="row">
-    <span>18+ only · Non-custodial analytics &amp; audit · Picks are opinions, not guaranteed profits.</span>
+    <span>18+ only · Non-custodial receipt vault &amp; tipster arena · Picks are analysis, not guaranteed wins.</span>
     <button class="btn sm alt" id="reset-demo">Reset demo data</button>
   </div>
-  <div style="margin-top:6px">Stage 2 app build: full receipt statuses, tipster tier breakdown, interactive admin match settlement, and mobile UX polish.</div>
+  <div style="margin-top:6px">SlipVault Stage 3: bold stadium-neon UI, append-only ledger integrity rules, backend API &amp; SQL blueprint, and full Stage 2 workflows.</div>
 </footer>
 
 <nav id="nav" aria-label="Primary navigation"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "truststake_stage2_v1";
-const AGE_KEY = "ts-age";
+const STORAGE_KEY = "slipvault_stage3_v1";
+const LEGACY_KEYS = ["truststake_stage2_v1", "truststake_v1"];
+const AGE_KEY = "sv-age";
 const H = 36e5, M = 6e4;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -248,7 +313,13 @@ function persist() {
 
 function loadSaved() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_KEYS) {
+        const old = localStorage.getItem(k);
+        if (old) { raw = old; break; }
+      }
+    }
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !Array.isArray(parsed.events) || !Array.isArray(parsed.picks) || !Array.isArray(parsed.receipts) || !parsed.tips) {
@@ -334,9 +405,9 @@ async function makeSeed() {
   }
 
   const R = [
-    ["TS-9A41C2D7", "you", "Betika", "BK8F21", 1, "1X2", "Home", 1.85, 500, "KES", -2 * H, null, null, null],
-    ["TS-3B77E90A", "you", "SportPesa", "SP5521", 5, "1X2", "Home", 1.62, 1000, "KES", -50 * H, "won", "won", null],
-    ["TS-C5D80F13", "demo2", "1xBet", "XB7712", 5, "O/U 2.5", "Over", 1.90, 800, "KES", -52 * H, "won", "won", { r: "Delayed payout", x: "Withdrawal pending 6 days; support chat saved." }]
+    ["SV-9A41C2D7", "you", "Betika", "BK8F21", 1, "1X2", "Home", 1.85, 500, "KES", -2 * H, null, null, null],
+    ["SV-3B77E90A", "you", "SportPesa", "SP5521", 5, "1X2", "Home", 1.62, 1000, "KES", -50 * H, "won", "won", null],
+    ["SV-C5D80F13", "demo2", "1xBet", "XB7712", 5, "O/U 2.5", "Over", 1.90, 800, "KES", -52 * H, "won", "won", { r: "Delayed payout", x: "Withdrawal pending 6 days; support chat saved." }]
   ];
 
   for (const [id, user, bk, code, e, mk, sel, odds, stake, cur, off, uo, oo, dis] of R) {
@@ -391,7 +462,7 @@ const badges = t => (
   (ver(t)
     ? '<span class="pill ok">Verified Tipster</span>'
     : `<span class="pill">Needs ${Math.max(0, 20 - t.n)} more settled picks</span>`)
-  + `<span class="pill">${tier(t)[1]} · ${tier(t)[0]}% payout</span>`
+  + `<span class="pill vi">${tier(t)[1]} · ${tier(t)[0]}% payout</span>`
 );
 
 const stats = t => `<span class="num">${t.n} picks · Win ${t.n ? ((t.w / t.n) * 100).toFixed(0) : 0}% · ROI <b class="${roi(t) >= 0 ? "pos" : "neg"}">${t.n ? pc(roi(t)) : "n/a"}</b> · ${f1(t.p)}u · Avg odds ${t.n ? (t.os / t.n).toFixed(2) : "n/a"} · Form ${esc(t.form || "-")}</span>`;
@@ -404,7 +475,7 @@ const evOpts = fut => S.events
 function shareSummaryText(r) {
   const e = ev(r.e);
   const [stLabel] = receiptState(r);
-  return `TrustStake Receipt ${r.id} | ${r.bk} | ${evn(e)} | ${r.sel} (${r.mk}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.cur} | Status: ${stLabel} | SHA-256: ${r.hash.slice(0, 16)}…`;
+  return `SlipVault Receipt ${r.id} | ${r.bk} | ${evn(e)} | ${r.sel} (${r.mk}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.cur} | Status: ${stLabel} | SHA-256: ${r.hash.slice(0, 16)}…`;
 }
 
 function settleEventNow(e, customHome = null, customAway = null) {
@@ -462,33 +533,45 @@ const V = {
     const nx = S.events.filter(e => e.k > Date.now()).sort((a, b) => a.k - b.k)[0];
     const topTips = Object.values(S.tips).filter(t => t.n).sort((a, b) => roi(b) - roi(a));
     const you = S.tips.you;
+    const winPct = you.n ? Math.round((you.w / you.n) * 100) : 0;
     return `
       <div class="card hero">
-        <div class="pill ok">Non-Custodial · Pre-Kickoff SHA-256</div>
-        <h1>Proof before kickoff. Receipts that can’t be edited.</h1>
-        <p class="mu">Lock external bet slips with a SHA-256 certificate, buy picks from tipsters with audited records, and compare bookmaker trust scores.</p>
-        <div class="row" style="margin-top:10px">
-          <button class="btn" data-go="vault">Lock a bet</button>
-          <button class="btn alt" data-go="marketplace">Browse picks</button>
-          <button class="btn alt" data-go="verify">Verify ID / hash</button>
+        <div class="pill ok">Append-Only · Pre-Kickoff SHA-256</div>
+        <h1>Lock the slip before the first whistle.</h1>
+        <p class="mu">Seal external bet slips in a tamper-evident vault, back tipsters with audited ROI, and spot bookmakers that void or stall payouts.</p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" data-go="vault">Seal a slip</button>
+          <button class="btn alt" data-go="marketplace">Explore arena</button>
+          <button class="btn alt" data-go="verify">Verify proof</button>
         </div>
       </div>
       <div class="g">
-        <div class="card stat"><b class="num">${mine.length}</b><span>Your locked receipts</span></div>
-        <div class="card stat"><b class="num">${S.credits}</b><span>Platform credits</span></div>
-        <div class="card stat"><b class="num">${esc_}</b><span>Credits in escrow</span></div>
-        <div class="card stat"><b>${nx ? cd(nx.k) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
+        <div class="card stat"><b class="num info-tx">${mine.length}</b><span>Sealed receipts</span></div>
+        <div class="card stat"><b class="num pos">${S.credits}</b><span>Arena credits</span></div>
+        <div class="card stat"><b class="num warn-tx">${esc_}</b><span>Credits in escrow</span></div>
+        <div class="card stat"><b class="num">${nx ? cd(nx.k) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
       </div>
       <div class="card">
         <div class="row"><h2>Your tipster standing</h2>${badges(you)}</div>
         <div style="margin-top:4px">${stats(you)}</div>
-        <div class="sm mu" style="margin-top:6px">Tiers unlock automatically as settled picks accrue: Standard (65%), Verified (20+ picks &amp; ROI &gt; 5% → 80%), Elite (50+ picks &amp; ROI &gt; 12% → 90%).</div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.min(100, Math.max(6, winPct))}%"></div></div>
+        <div class="sm mu" style="margin-top:7px">Payout tiers: Standard (65%) · Verified at 20+ settled picks &amp; ROI &gt; 5% (80%) · Elite at 50+ settled picks &amp; ROI &gt; 12% (90%).</div>
       </div>
       <div class="card">
-        <div class="row"><h2>Top tipsters by ROI</h2><span class="sm mu">20+ settled picks required for Verified</span></div>
-        ${topTips.map(t => `<div class="pick-item"><b>${esc(t.name)}</b> ${badges(t)}<br>${stats(t)}</div>`).join("")}
+        <div class="row"><h2>Top tipsters by ROI</h2><span class="pill info">Audited Ledger</span></div>
+        ${topTips.map(t => {
+          const rVal = roi(t);
+          const barW = Math.min(100, Math.max(8, Math.round((rVal + 15) * 2.2)));
+          return `
+            <div class="pick-item">
+              <b>${esc(t.name)}</b> ${badges(t)}<br>
+              ${stats(t)}
+              <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${barW}%"></div></div>
+            </div>
+          `;
+        }).join("")}
       </div>
-      <div class="note">Responsible use: TrustStake logs pre-kickoff receipts, tracks analytical records, and scores bookmakers. It never takes bets or holds wagering funds. 18+ only.</div>
+      <div class="note">Non-custodial &amp; 18+: SlipVault logs cryptographic pre-kickoff proofs and analytics. It never accepts bets or holds wagering money.</div>
     `;
   },
 
@@ -520,7 +603,7 @@ const V = {
     const hasFilters = !!(q || f.sp || f.roi !== "" || f.min !== "" || f.pr || f.own);
 
     return `
-      <h1>Marketplace</h1>
+      <h1>Tipster Arena</h1>
       <div class="card">
         <div class="row">
           <label for="m-q" style="margin:0">Search tipster, fixture, or market</label>
@@ -559,7 +642,7 @@ const V = {
       </div>
 
       <details class="card"${S.pubOpen ? " open" : ""} id="pub-details">
-        <summary>+ Publish a pre-kickoff pick</summary>
+        <summary>+ Drop a pre-kickoff pick</summary>
         <div class="f2">
           <div><label for="p-e">Event</label><select id="p-e">${evOpts(true) || '<option value="">No upcoming events</option>'}</select></div>
           <div><label for="p-mk">Market</label><select id="p-mk"><option>1X2</option><option>O/U 2.5</option></select></div>
@@ -569,16 +652,16 @@ const V = {
           <div><label for="p-price">Price (credits)</label><input id="p-price" type="number" min="0" value="50"></div>
         </div>
         <label for="p-an">Analysis (10+ chars)</label>
-        <textarea id="p-an" rows="3" placeholder="Explain your reasoning and data angles."></textarea>
-        <label for="p-rec">Link a pre-kickoff vault receipt (optional)</label>
+        <textarea id="p-an" rows="3" placeholder="Share matchups, lineups, and edge notes."></textarea>
+        <label for="p-rec">Attach a pre-kickoff vault receipt (optional)</label>
         <select id="p-rec">
           <option value="">None</option>
           ${futureRecs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sel)} (${esc(r.mk)}) @ ${r.odds}</option>`).join("")}
         </select>
         <div class="row" style="margin-top:12px">
-          <button class="btn" data-act="pub">Lock and publish</button>
+          <button class="btn" data-act="pub">Seal and publish</button>
         </div>
-        <p class="note">Picks lock with a SHA-256 hash and close 2 minutes before kickoff. Hype or guaranteed-win claims are blocked automatically.</p>
+        <p class="note">Picks lock with a SHA-256 hash and close 2 minutes before kickoff. Guaranteed-win or fixed-match claims are blocked automatically.</p>
       </details>
 
       ${ps.map(p => {
@@ -608,9 +691,9 @@ const V = {
               <span class="num">${p.acc === "free" ? "Free" : `${p.price} credits${p.acc === "sub" ? " / month" : ""}`}</span>
               ${vis
                 ? `<button class="btn sm alt" data-ver="pick-${p.id}">Inspect proof</button>`
-                : `<button class="btn sm" data-buy="${p.id}">Buy pick (${p.price} cr)</button>`}
+                : `<button class="btn sm" data-buy="${p.id}">Unlock pick (${p.price} cr)</button>`}
             </div>
-            <div class="hash" style="margin-top:6px">SHA-256 ${p.hash}</div>
+            <div class="hash" style="margin-top:8px">SHA-256 ${p.hash}</div>
           </div>
         `;
       }).join("") || '<div class="card mu">No picks match your current filters.</div>'}
@@ -636,12 +719,12 @@ const V = {
     };
 
     return `
-      <h1>Bet Vault</h1>
+      <h1>Slip Vault</h1>
       <div class="card">
-        <h2>Lock an external bet slip before kickoff</h2>
+        <h2>Seal a bet slip before kickoff</h2>
         <label for="v-img">Slip screenshot (optional · simulated OCR)</label>
         <input type="file" id="v-img" accept="image/*">
-        <div id="ocr" class="sm mu" style="margin-top:4px">Attach a slip image to test simulated field extraction, or enter details manually.</div>
+        <div id="ocr" class="sm mu" style="margin-top:4px">Attach a slip screenshot to test simulated field extraction, or enter details manually.</div>
         <div class="f2">
           <div>
             <label for="v-bk">Bookmaker</label>
@@ -673,14 +756,14 @@ const V = {
           </div>
         </div>
         <div class="row" style="margin-top:12px">
-          <button class="btn" data-act="lock" ${opts ? "" : "disabled"}>Lock receipt</button>
+          <button class="btn" data-act="lock" ${opts ? "" : "disabled"}>Seal receipt</button>
         </div>
-        <p class="note">TrustStake records a timestamped SHA-256 proof of slips entered before kickoff. No betting funds are moved or held here.</p>
+        <p class="note">SlipVault stamps a pre-kickoff SHA-256 proof for your records. No betting funds are moved or held here.</p>
       </div>
       <div id="cert"></div>
 
       <div class="row">
-        <h2 style="margin:0">Your locked receipts (${filtered.length}/${allMine.length})</h2>
+        <h2 style="margin:0">Your sealed receipts (${filtered.length}/${allMine.length})</h2>
       </div>
       <div class="seg" role="group" aria-label="Filter receipts by status">
         ${[["all", "All"], ["pending", "Pending"], ["won", "Won"], ["lost", "Lost"], ["disputed", "Disputed"]].map(([k, lbl]) => `
@@ -694,7 +777,7 @@ const V = {
   bookmakers() {
     const rows = bookStats().sort((a, b) => b.ts - a.ts);
     return `
-      <h1>Bookmaker Trust Index</h1>
+      <h1>Bookmaker Radar</h1>
       <div class="card tbl">
         <table>
           <thead>
@@ -721,7 +804,7 @@ const V = {
           </tbody>
         </table>
       </div>
-      <p class="note">Index scores combine logged slips, user-submitted disputes with evidence, and settlement mismatches. Flagged disputes are user allegations until independently verified.</p>
+      <p class="note">Radar scores combine logged slips, user-submitted disputes with evidence, and settlement mismatches. Flagged disputes are user allegations until verified.</p>
     `;
   },
 
@@ -736,11 +819,11 @@ const V = {
       : null;
 
     return `
-      <h1>Verify lookup</h1>
+      <h1>Proof Verifier</h1>
       <div class="card">
-        <label for="v-q">Verification ID or SHA-256 hash (6+ characters)</label>
+        <label for="v-q">Receipt ID, pick ID, or SHA-256 hash prefix (6+ chars)</label>
         <div class="row">
-          <input id="v-q" value="${esc(S.vq)}" placeholder="e.g. TS-9A41C2D7 or pick-1" style="flex:1;min-width:180px">
+          <input id="v-q" value="${esc(S.vq)}" placeholder="e.g. SV-9A41C2D7 or pick-1" style="flex:1;min-width:180px">
           <button class="btn" data-act="look">Verify</button>
         </div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:10px">
@@ -750,7 +833,7 @@ const V = {
       </div>
       <div id="vres">
         ${!ql
-          ? '<div class="card mu">Enter a receipt ID, pick ID (such as <b>pick-1</b>), or hash prefix. Seeded IDs: <b>TS-9A41C2D7</b>, <b>TS-3B77E90A</b>, <b>TS-C5D80F13</b>.</div>'
+          ? '<div class="card mu">Enter a receipt ID, pick ID (such as <b>pick-1</b>), or hash prefix. Seeded IDs: <b>SV-9A41C2D7</b>, <b>SV-3B77E90A</b>, <b>SV-C5D80F13</b>.</div>'
           : (ql.length < 6
             ? '<div class="card warn-tx">Enter at least 6 characters to run a lookup.</div>'
             : (match ? '<div class="card mu">Checking cryptographic hash…</div>' : '<div class="card neg">No matching receipt or pick found. Check the ID or hash and try again.</div>'))}
@@ -764,11 +847,11 @@ const V = {
     const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
     const futureEvents = S.events.filter(e => !e.fin && e.k > Date.now());
     return `
-      <h1>Wallet &amp; Settlement</h1>
+      <h1>Wallet &amp; Stage 3 Ledger</h1>
       <div class="g">
-        <div class="card stat"><b class="num">${S.credits}</b><span>Credits (analytics only)</span></div>
-        <div class="card stat"><b class="num">${S.earn.toFixed(1)}</b><span>Seller earnings</span></div>
-        <div class="card stat"><b class="num">${myTips.length}</b><span>Your published picks</span></div>
+        <div class="card stat"><b class="num info-tx">${S.credits}</b><span>Credits (analytics only)</span></div>
+        <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Seller earnings</span></div>
+        <div class="card stat"><b class="num vi">${myTips.length}</b><span>Your published picks</span></div>
       </div>
 
       <div class="card">
@@ -791,7 +874,7 @@ const V = {
         <div class="row" style="margin-top:12px">
           <button class="btn" data-act="topup">Top up (simulated)</button>
         </div>
-        <p class="note">Credits are for purchasing picks and analytical tools only; they cannot be wagered or cashed out as betting stakes.</p>
+        <p class="note">Credits unlock picks and analytical tools only; they cannot be wagered or cashed out as betting stakes.</p>
       </div>
 
       <div class="card">
@@ -847,6 +930,22 @@ const V = {
           </tbody>
         </table>
       </div>
+
+      <div class="card">
+        <div class="row"><h2>Stage 3 Production Schema &amp; API Spec</h2><span class="pill vi">Backend Ready</span></div>
+        <p class="mu">When moving from single-file browser storage to a live backend (e.g. Supabase + Edge Functions), enforce pre-kickoff timestamps and append-only hashes server-side.</p>
+        <div class="schema-box">-- PostgreSQL / Supabase Core Tables
+events(id, sport, league, home_team, away_team, kickoff_at, is_final, home_score, away_score)
+receipts(id, user_id, bookmaker, booking_code, event_id, market, selection, odds, stake, currency, locked_at, sha256_hash)
+picks(id, tipster_id, event_id, market, selection, odds, access_tier, price_credits, analysis, locked_at, sha256_hash, status)
+disputes(id, receipt_id, user_id, category, evidence_note, created_at)
+
+-- Core API Routes
+POST /api/receipts/lock      -> rejects if now() >= event.kickoff_at; computes SHA-256
+POST /api/picks/publish      -> rejects if now() >= event.kickoff_at - 2m; blocks hype copy
+POST /api/settlement/run     -> admin/cron settles finished events, updates ROI &amp; escrow
+GET  /api/verify/:id         -> returns stored record + live SHA-256 verification status</div>
+      </div>
     `;
   }
 };
@@ -859,14 +958,14 @@ function certCard(r, full) {
       <div class="row" style="align-items:flex-start">
         <div style="flex:1;min-width:200px">
           <div class="row" style="justify-content:flex-start;gap:8px">
-            <b style="font-size:17px">Verified Bet Certificate</b>
+            <b style="font-size:17px">Sealed Slip Certificate</b>
             <span class="pill ${stCls}">${esc(stLabel)}</span>
           </div>
-          <div class="num" style="font-weight:700">${esc(r.id)}</div>
+          <div class="num" style="font-weight:800;color:var(--cy)">${esc(r.id)}</div>
           <div class="mu" style="margin-top:4px">
             ${esc(r.bk)} · code <b>${esc(r.code || "-")}</b><br>
             ${esc(evn(e))} (${e && e.fin ? `Final ${e.hs}-${e.as}` : esc(status(e || {}))}) · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)}<br>
-            Stake ${esc(r.stake)} ${esc(r.cur)} · locked ${fmtUtc(r.at)}
+            Stake ${esc(r.stake)} ${esc(r.cur)} · sealed ${fmtUtc(r.at)}
           </div>
           <div style="margin-top:8px">
             ${r.oo
@@ -912,11 +1011,11 @@ async function showVerify() {
   const box = $("#vres");
   if (!box) return;
   box.innerHTML = `
-    <div class="card" style="border-color:${ok ? "var(--em)" : "var(--rd)"}">
+    <div class="card" style="border-color:${ok ? "var(--li)" : "var(--rd)"}">
       <h2 class="${ok ? "pos" : "neg"}">${ok ? "Integrity confirmed (SHA-256 match)" : "Hash mismatch — record modified"}</h2>
       <div class="mu">
         ${r ? `Bet receipt <b>${esc(r.id)}</b>` : `Prediction pick <b>pick-${p.id}</b>`}<br>
-        Locked ${fmtUtc(o.at)}
+        Sealed ${fmtUtc(o.at)}
       </div>
       <div class="hash" style="margin-top:8px">Stored:     ${o.hash}<br>Recomputed: ${recomputed}</div>
       <p style="margin:10px 0 0">
@@ -929,11 +1028,11 @@ async function showVerify() {
 
 const NAV = [
   ["dash", "Home", "▦"],
-  ["marketplace", "Picks", "⚑"],
+  ["marketplace", "Arena", "⚡"],
   ["vault", "Vault", "🔒"],
-  ["bookmakers", "Trust", "★"],
+  ["bookmakers", "Radar", "★"],
   ["verify", "Verify", "✓"],
-  ["wallet", "Wallet", "◈"]
+  ["wallet", "Ledger", "◈"]
 ];
 
 $("#nav").innerHTML = NAV.map(([k, l, i]) => `<button data-go="${k}"><span class="i">${i}</span>${l}</button>`).join("");
@@ -946,7 +1045,7 @@ const acts = {
     S.f = { sp: "", roi: "", min: "", pr: "", own: false };
     persist();
     render();
-    toast("Cleared marketplace filters.");
+    toast("Cleared arena filters.");
   },
 
   async pub() {
@@ -989,14 +1088,14 @@ const acts = {
     });
     S.pubOpen = false;
     persist();
-    toast("Pick locked with hash " + S.picks[0].hash.slice(0, 10) + "…");
+    toast("Pick sealed with hash " + S.picks[0].hash.slice(0, 10) + "…");
     render();
   },
 
   async lock() {
     const e = ev(+$("#v-e").value);
     if (!e) return toast("Select an upcoming fixture first.", true);
-    if (e.k <= Date.now()) return toast("Too late: slips must be locked before kickoff.", true);
+    if (e.k <= Date.now()) return toast("Too late: slips must be sealed before kickoff.", true);
 
     const odds = +$("#v-odds").value;
     const stake = +$("#v-stake").value;
@@ -1004,7 +1103,7 @@ const acts = {
 
     const code = ($("#v-code").value || "").trim();
     const o = {
-      id: "TS-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+      id: "SV-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
       user: "you",
       bk: $("#v-bk").value,
       code,
@@ -1032,7 +1131,7 @@ const acts = {
     render();
     const certBox = $("#cert");
     if (certBox) certBox.innerHTML = certCard(r, false);
-    toast("Receipt locked (" + r.id + ").");
+    toast("Receipt sealed (" + r.id + ").");
   },
 
   look() {
@@ -1065,7 +1164,7 @@ const acts = {
 
     persist();
     toast(settledEvents
-      ? (settledEvents + " event(s) settled; records and trust scores updated.")
+      ? (settledEvents + " event(s) settled; records and radar scores updated.")
       : "No kicked-off unsettled events to settle right now.");
     render();
   },
@@ -1119,7 +1218,7 @@ document.addEventListener("click", async e => {
     const p = S.picks.find(q => q.id == d.buy);
     if (!p) return;
     if (S.buys.some(b => b.p === p.id)) return toast("You already unlocked this pick.");
-    if (S.credits < p.price) return toast("Not enough credits. Top up in Wallet first.", true);
+    if (S.credits < p.price) return toast("Not enough credits. Top up in Ledger first.", true);
     const tp = S.tips[p.s] || { n: 0, p: 0 };
     const [sh] = tier(tp);
     S.credits -= p.price;
@@ -1185,7 +1284,7 @@ document.addEventListener("click", async e => {
     if (!ex) return toast("Add evidence notes before submitting a dispute.", true);
     r.dis = { r: reasonEl ? reasonEl.value : "Disputed", x: ex };
     persist();
-    toast("Dispute logged; Bookmaker Trust Index updated.");
+    toast("Dispute logged; Bookmaker Radar score updated.");
     render();
   }
 });
@@ -1233,7 +1332,7 @@ document.addEventListener("change", e => {
       if (codeEl && !codeEl.value.trim()) codeEl.value = "SLIP-" + Math.floor(10000 + Math.random() * 90000);
       if (oddsEl && !oddsEl.value) oddsEl.value = "2.10";
       if (stakeEl && !stakeEl.value) stakeEl.value = "300";
-      if (ocrEl) ocrEl.innerHTML = '<span class="pos">Extracted sample code, odds, and stake without changing your bookmaker choice. Review before locking.</span>';
+      if (ocrEl) ocrEl.innerHTML = '<span class="pos">Extracted sample code, odds, and stake without changing your bookmaker choice. Review before sealing.</span>';
     }, 550);
   }
 });
