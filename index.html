@@ -355,20 +355,25 @@ async function mkHash(o) {
 }
 
 async function ensureAuth() {
-  const { data: { session } } = await sb.auth.getSession();
-  if (session?.user) {
-    S.userId = session.user.id;
-    return session.user;
-  }
-  const { data, error } = await sb.auth.signInAnonymously();
-  if (error) {
-   $("#conn-status").textContent = "Supabase auth error: " + (error.message || JSON.stringify(error));
- 
-    toast("Enable Anonymous sign-ins in Supabase Auth -> Providers.", true);
+  try {
+    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+    if (sessErr) throw sessErr;
+    if (session?.user) {
+      S.userId = session.user.id;
+      return session.user;
+    }
+    const { data, error } = await sb.auth.signInAnonymously();
+    if (error) throw error;
+    S.userId = data.user?.id || null;
+    return data.user;
+  } catch (err) {
+    const detail = err?.message || String(err);
+    const cause = err?.cause ? " | cause: " + String(err.cause) : "";
+    $("#conn-status").textContent = "Auth error (" + (err?.name || "Error") + "): " + detail + cause;
+    toast(detail, true);
     return null;
   }
-  S.userId = data.user?.id || null;
-  return data.user;
+}
 }
 
 async function syncCloud() {
