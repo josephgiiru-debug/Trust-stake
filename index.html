@@ -362,7 +362,8 @@ async function ensureAuth() {
   }
   const { data, error } = await sb.auth.signInAnonymously();
   if (error) {
-    $("#conn-status").textContent = "Supabase auth error: enable Anonymous sign-ins in Auth -> Providers.";
+   $("#conn-status").textContent = "Supabase auth error: " + (error.message || JSON.stringify(error));
+ 
     toast("Enable Anonymous sign-ins in Supabase Auth -> Providers.", true);
     return null;
   }
