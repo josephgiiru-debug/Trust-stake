@@ -108,7 +108,6 @@ body[data-role="admin"] nav button.on{
 }
 h1{font-size:23px;margin:6px 0 10px;letter-spacing:-.5px;line-height:1.18;font-weight:900}
 h2{font-size:16px;margin:0 0 8px;line-height:1.3;font-weight:800;letter-spacing:-.2px}
-h3{font-size:14px;margin:10px 0 6px;font-weight:700}
 .card{
   background:var(--s1);border:1px solid var(--bd);border-radius:16px;
   padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.22)
@@ -162,11 +161,8 @@ h3{font-size:14px;margin:10px 0 6px;font-weight:700}
   transition:transform .13s ease,box-shadow .15s ease
 }
 .btn:active{transform:scale(.97)}
-.btn.alt{
-  background:var(--s2);color:var(--tx);border:1px solid var(--bd);box-shadow:none
-}
+.btn.alt{background:var(--s2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
 .btn.alt:hover{border-color:var(--bd-hi)}
-.btn.danger{background:var(--rd-d);color:var(--rd);border:1px solid rgba(251,113,133,.4);box-shadow:none}
 .btn.sm{min-height:36px;padding:6px 11px;font-size:13px;border-radius:9px}
 .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{
@@ -202,8 +198,6 @@ th{color:var(--mu);font-weight:700;font-size:11.5px;text-transform:uppercase;let
 }
 .pick-item{border-top:1px solid var(--bd);padding-top:10px;margin-top:10px}
 .pick-item:first-child{border-top:0;padding-top:0;margin-top:0}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-.seg button{min-height:36px}
 .bar-track{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--bd);margin-top:5px}
 .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cy),var(--li))}
 .schema-box{
@@ -227,11 +221,9 @@ footer{
   max-width:960px;margin:0 auto;padding:6px 14px 22px;
   font-size:12px;color:var(--mu)
 }
-details summary{cursor:pointer;font-weight:800;color:var(--cy);list-style:none}
-details summary::-webkit-details-marker{display:none}
 </style>
 </head>
-<body data-role="seller">
+<body data-role="buyer">
 <div id="gate">
   <div class="card hero">
     <div class="brand" style="margin-bottom:8px">
@@ -252,8 +244,8 @@ details summary::-webkit-details-marker{display:none}
 <header>
   <div class="brand">
     <span class="brand-mark">SV</span>Slip<b>Vault</b>
-    <span class="sub-badge">Stage 4</span>
-    <span id="role-badge" class="role-chip seller">Seller</span>
+    <span class="sub-badge">Supabase</span>
+    <span id="role-badge" class="role-chip buyer">Buyer</span>
   </div>
   <div class="hdr-r">
     <select id="role" style="width:auto;min-height:36px;padding:4px 9px;font-size:13px;border-radius:9px" aria-label="Active Role">
@@ -268,25 +260,50 @@ details summary::-webkit-details-marker{display:none}
 
 <footer>
   <div class="row">
-    <span>18+ only · Non-custodial receipt vault &amp; tipster arena · Picks are analysis, not guaranteed wins.</span>
-    <button class="btn sm alt" id="reset-demo">Reset demo data</button>
+    <span id="conn-status">Connecting to Supabase…</span>
+    <button class="btn sm alt" id="refresh-cloud">Sync cloud</button>
   </div>
-  <div style="margin-top:6px">SlipVault Stage 4: dedicated Buyer, Seller, and Admin workspaces, dynamic navigation tabs, and full SHA-256 ledger workflows.</div>
+  <div style="margin-top:6px">18+ only · Non-custodial receipt vault &amp; tipster arena · Picks are analysis, not guaranteed wins.</div>
 </footer>
 
 <nav id="nav" aria-label="Primary navigation"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
-const STORAGE_KEY = "slipvault_stage4_v1";
-const LEGACY_KEYS = ["slipvault_stage3_v1", "truststake_stage2_v1", "truststake_v1"];
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Replace SUPABASE_KEY with your Publishable key from Supabase -> Settings -> API Keys
+const SUPABASE_URL = "https://tvkkgenvqqgtboowueum.supabase.co";
+const SUPABASE_KEY = "sb_publishable_REPLACE_WITH_YOUR_KEY";
+
 const AGE_KEY = "sv-age";
-const H = 36e5, M = 6e4;
+const M = 6e4;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pc = x => (x >= 0 ? "+" : "") + Number(x).toFixed(1) + "%";
 const f1 = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
 const fmtUtc = ts => new Date(ts).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let S = {
+  userId: null,
+  role: "buyer",
+  credits: 500,
+  earn: 0,
+  view: "dash",
+  rFilter: "all",
+  f: { sp: "", roi: "", min: "", pr: "", own: false },
+  mq: "",
+  vq: "",
+  tamper: false,
+  buys: [],
+  events: [],
+  profiles: {},
+  books: [],
+  picks: [],
+  receipts: []
+};
 
 async function sha(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -303,7 +320,7 @@ function toast(m, isErr = false) {
 }
 
 function cd(k) {
-  const d = k - Date.now();
+  const d = new Date(k).getTime() - Date.now();
   if (d <= 0) return "Kickoff passed";
   const m = Math.floor(d / M);
   if (m < 1) return "<1m";
@@ -312,36 +329,24 @@ function cd(k) {
   return Math.floor(m / 1440) + "d";
 }
 
-let S = null;
 const ev = id => S.events.find(e => e.id == id);
-const evn = e => e ? (e.h + " v " + e.a) : "Unknown fixture";
-const roi = t => t.n ? (t.p / t.n) * 100 : 0;
-const ver = t => t.n >= 20;
-const tier = t => (ver(t) && roi(t) > 12 && t.n >= 50)
+const evn = e => e ? (e.home_team + " v " + e.away_team) : "Unknown fixture";
+const roi = t => t.settled_picks ? (Number(t.profit_units) / Number(t.settled_picks)) * 100 : 0;
+const ver = t => Number(t.settled_picks || 0) >= 20;
+const tier = t => (ver(t) && roi(t) > 12 && Number(t.settled_picks) >= 50)
   ? [90, "Elite"]
   : (ver(t) && roi(t) > 5)
     ? [80, "Verified"]
     : [65, "Standard"];
 
-const won = (p, e) => {
-  if (!e || !e.fin) return false;
-  const h = Number(e.hs), a = Number(e.as);
-  if (p.mk === "1X2") {
-    if (p.sel === "Home") return h > a;
-    if (p.sel === "Away") return a > h;
-    return h === a;
-  }
-  return p.sel === "Over" ? (h + a) > 2 : (h + a) < 3;
-};
-
-const status = e => e.fin
-  ? ("Final " + e.hs + "-" + e.as)
-  : (e.k <= Date.now() ? "Live / Kicked off" : "in " + cd(e.k));
+const status = e => e.is_final
+  ? ("Final " + e.home_score + "-" + e.away_score)
+  : (new Date(e.kickoff_at).getTime() <= Date.now() ? "Live / Kicked off" : "in " + cd(e.kickoff_at));
 
 const receiptState = r => {
-  if (r.dis) return ["Disputed", "warn"];
-  if (r.oo === "won") return ["Won", "ok"];
-  if (r.oo === "lost") return ["Lost", "bad"];
+  if (r.dispute_reason) return ["Disputed", "warn"];
+  if (r.official_outcome === "won") return ["Won", "ok"];
+  if (r.official_outcome === "lost") return ["Lost", "bad"];
   return ["Pending", "info"];
 };
 
@@ -349,127 +354,67 @@ async function mkHash(o) {
   return sha(JSON.stringify(o));
 }
 
-function persist() {
-  if (!S) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
-  } catch (_) {
-    toast("Browser storage limit reached; some session state may not persist.", true);
+async function ensureAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    S.userId = session.user.id;
+    return session.user;
   }
-}
-
-function loadSaved() {
-  try {
-    let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      for (const k of LEGACY_KEYS) {
-        const old = localStorage.getItem(k);
-        if (old) { raw = old; break; }
-      }
-    }
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.events) || !Array.isArray(parsed.picks) || !Array.isArray(parsed.receipts) || !parsed.tips) {
-      return null;
-    }
-    return {
-      rFilter: "all",
-      pubOpen: false,
-      ...parsed,
-      f: { sp: "", roi: "", min: "", pr: "", own: false, ...(parsed.f || {}) }
-    };
-  } catch (_) {
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error) {
+    $("#conn-status").textContent = "Supabase auth error: enable Anonymous sign-ins in Auth -> Providers.";
+    toast("Enable Anonymous sign-ins in Supabase Auth -> Providers.", true);
     return null;
   }
+  S.userId = data.user?.id || null;
+  return data.user;
 }
 
-async function makeSeed() {
-  const t = Date.now();
-  const E = (id, sp, lg, h, a, k, fin, hs, as) => ({
-    id, sp, lg, h, a, k: t + k, fin: !!fin, hs: hs ?? null, as: as ?? null
-  });
+async function syncCloud() {
+  const user = await ensureAuth();
+  if (!user) return;
 
-  const state = {
-    role: "seller",
-    credits: 500,
-    earn: 0,
-    view: "dash",
-    rFilter: "all",
-    pubOpen: false,
-    f: { sp: "", roi: "", min: "", pr: "", own: false },
-    mq: "",
-    vq: "",
-    tamper: false,
-    buys: [],
-    events: [
-      E(1, "Football", "EPL", "Arsenal", "Chelsea", 3 * H),
-      E(2, "Football", "FKF Premier League", "Gor Mahia", "AFC Leopards", 26 * H),
-      E(3, "Basketball", "NBA", "Lakers", "Celtics", 50 * H),
-      E(4, "Football", "La Liga", "Real Madrid", "Barcelona", -40 * M),
-      E(5, "Football", "EPL", "Man City", "Spurs", -48 * H, true, 3, 1),
-      E(6, "Football", "FKF Premier League", "Nairobi Utd", "Tusker", 90e3)
-    ],
-    tips: {
-      amara: { id: "amara", name: "Amara Okafor", n: 64, w: 40, p: 10, os: 118.4, form: "WWLWW" },
-      kofi: { id: "kofi", name: "Kofi Mensah", n: 31, w: 17, p: 2.15, os: 60.45, form: "WLWWL" },
-      zuri: { id: "zuri", name: "Zuri Kamau", n: 22, w: 11, p: 0.55, os: 45.1, form: "LWLWL" },
-      brian: { id: "brian", name: "Brian Otieno", n: 25, w: 10, p: -4, os: 52.5, form: "LLWLL" },
-      neema: { id: "neema", name: "Neema Wanjiru", n: 8, w: 5, p: 1.5, os: 15.2, form: "WWLWW" },
-      you: { id: "you", name: "You", n: 0, w: 0, p: 0, os: 0, form: "" }
-    },
-    books: [
-      { n: "SportPesa", l: 1240, d: 31, v: 22, r: 4.2 },
-      { n: "Betika", l: 980, d: 44, v: 35, r: 3.8 },
-      { n: "1xBet", l: 760, d: 71, v: 52, r: 3.1 },
-      { n: "Betway", l: 610, d: 12, v: 15, r: 4.4 },
-      { n: "Odibets", l: 340, d: 19, v: 14, r: 3.6 }
-    ],
-    picks: [],
-    receipts: []
-  };
+  const [evRes, profRes, bookRes, pickRes, recRes, buyRes] = await Promise.all([
+    sb.from("events").select("*").order("id", { ascending: true }),
+    sb.from("profiles").select("*"),
+    sb.from("bookmaker_radar").select("*").order("trust_score", { ascending: false }),
+    sb.from("picks").select("*").order("id", { ascending: false }),
+    sb.from("receipts").select("*").order("locked_at", { ascending: false }),
+    sb.from("pick_purchases").select("*").order("id", { ascending: false })
+  ]);
 
-  const P = [
-    ["amara", 1, "1X2", "Home", 1.85, "free", 0, "Arsenal unbeaten at home in 9; Chelsea missing two starters.", true],
-    ["kofi", 1, "O/U 2.5", "Over", 1.90, "pay", 150, "Both sides press high; 7 of last 9 meetings cleared 2.5.", true],
-    ["amara", 2, "1X2", "Home", 1.70, "sub", 100, "Gor Mahia strong at home with a settled back line.", false],
-    ["zuri", 4, "1X2", "Draw", 3.20, "pay", 90, "Even xG and tight recent head-to-head matchups.", false],
-    ["brian", 2, "1X2", "Away", 3.40, "pay", 80, "Pricing looks slightly long on the away side.", false],
-    ["neema", 3, "1X2", "Away", 2.20, "pay", 60, "Celtics rested; Lakers on the second night of a back-to-back.", false],
-    ["amara", 5, "1X2", "Home", 1.60, "free", 0, "Strong home form and control in recent fixtures.", true]
-  ];
-
-  for (const [s, e, mk, sel, odds, acc, price, an, staked] of P) {
-    const id = state.picks.length + 1;
-    const at = Date.now() - (e === 5 ? 72 * H : H);
-    const o = { id, s, e, mk, sel, odds, u: 1, price, acc, an, at };
-    state.picks.push({
-      ...o,
-      g: id === 6,
-      staked: !!staked,
-      hash: await mkHash(o),
-      st: e === 5 ? "won" : "pending"
-    });
+  if (evRes.error || profRes.error || bookRes.error || pickRes.error) {
+    const errMsg = (evRes.error || profRes.error || bookRes.error || pickRes.error).message;
+    $("#conn-status").textContent = "Supabase error: " + errMsg;
+    return;
   }
 
-  const R = [
-    ["SV-9A41C2D7", "you", "Betika", "BK8F21", 1, "1X2", "Home", 1.85, 500, "KES", -2 * H, null, null, null],
-    ["SV-3B77E90A", "you", "SportPesa", "SP5521", 5, "1X2", "Home", 1.62, 1000, "KES", -50 * H, "won", "won", null],
-    ["SV-C5D80F13", "demo2", "1xBet", "XB7712", 5, "O/U 2.5", "Over", 1.90, 800, "KES", -52 * H, "won", "won", { r: "Delayed payout", x: "Withdrawal pending 6 days; support chat saved." }]
-  ];
-
-  for (const [id, user, bk, code, e, mk, sel, odds, stake, cur, off, uo, oo, dis] of R) {
-    const o = { id, user, bk, code, e, mk, sel, odds, stake, cur, at: Date.now() + off };
-    state.receipts.push({
-      ...o,
-      hash: await mkHash(o),
-      shot: "slip.jpg",
-      uo: uo || null,
-      oo: oo || null,
-      dis: dis || null
-    });
+  S.events = evRes.data || [];
+  S.profiles = {};
+  for (const p of (profRes.data || [])) {
+    S.profiles[p.id] = p;
+  }
+  if (!S.profiles[user.id]) {
+    const { data: created } = await sb
+      .from("profiles")
+      .insert([{ id: user.id, display_name: "You", role: S.role, credits: 500 }])
+      .select()
+      .single();
+    if (created) S.profiles[user.id] = created;
   }
 
-  return state;
+  const me = S.profiles[user.id];
+  if (me) {
+    S.credits = Number(me.credits ?? 500);
+    S.earn = Number(me.earned_credits ?? 0);
+  }
+
+  S.books = bookRes.data || [];
+  S.picks = pickRes.data || [];
+  S.receipts = recRes.error ? [] : (recRes.data || []);
+  S.buys = buyRes.error ? [] : (buyRes.data || []);
+
+  $("#conn-status").textContent = "Connected to Supabase · User " + user.id.slice(0, 8) + "…";
 }
 
 const ROLE_NAV = {
@@ -516,19 +461,6 @@ function renderNav() {
   document.body.setAttribute("data-role", S.role);
 }
 
-function bookStats() {
-  return S.books.map(b => {
-    const own = S.receipts.filter(r => r.bk === b.n);
-    const l = b.l + own.length;
-    const d = b.d + own.filter(r => r.dis).length;
-    const dr = l ? d / l : 0;
-    const vr = l ? b.v / l : 0;
-    const cons = Math.max(0, Math.min(100, 100 - (dr + vr) * 100));
-    const ts = Math.max(0, Math.min(100, Math.round(100 - 250 * dr - 150 * vr + (b.r - 3) * 4)));
-    return { ...b, l, d, dr, vr, cons, ts };
-  });
-}
-
 function qr(h) {
   const clean = String(h || "").padEnd(64, "0");
   const bits = [...clean].flatMap(c => parseInt(c, 16).toString(2).padStart(4, "0").split(""));
@@ -549,79 +481,46 @@ function qr(h) {
   return `<svg class="qr" viewBox="0 0 21 21" fill="currentColor" aria-label="Verification stamp">${s}</svg>`;
 }
 
+const tipObj = id => S.profiles[id] || {
+  id,
+  display_name: id === S.userId ? "You" : "Tipster",
+  settled_picks: 0,
+  won_picks: 0,
+  profit_units: 0,
+  odds_sum: 0,
+  recent_form: ""
+};
+
 const badges = t => (
   (ver(t)
     ? '<span class="pill ok">Verified Tipster</span>'
-    : `<span class="pill">Needs ${Math.max(0, 20 - t.n)} more settled picks</span>`)
+    : `<span class="pill">Needs ${Math.max(0, 20 - Number(t.settled_picks || 0))} more settled picks</span>`)
   + `<span class="pill vi">${tier(t)[1]} · ${tier(t)[0]}% payout</span>`
 );
 
-const stats = t => `<span class="num">${t.n} picks · Win ${t.n ? ((t.w / t.n) * 100).toFixed(0) : 0}% · ROI <b class="${roi(t) >= 0 ? "pos" : "neg"}">${t.n ? pc(roi(t)) : "n/a"}</b> · ${f1(t.p)}u · Avg odds ${t.n ? (t.os / t.n).toFixed(2) : "n/a"} · Form ${esc(t.form || "-")}</span>`;
+const stats = t => {
+  const n = Number(t.settled_picks || 0);
+  const w = Number(t.won_picks || 0);
+  const p = Number(t.profit_units || 0);
+  const os = Number(t.odds_sum || 0);
+  return `<span class="num">${n} picks · Win ${n ? ((w / n) * 100).toFixed(0) : 0}% · ROI <b class="${roi(t) >= 0 ? "pos" : "neg"}">${n ? pc(roi(t)) : "n/a"}</b> · ${f1(p)}u · Avg odds ${n ? (os / n).toFixed(2) : "n/a"} · Form ${esc(t.recent_form || "-")}</span>`;
+};
 
 const evOpts = fut => S.events
-  .filter(e => !fut || e.k > Date.now())
+  .filter(e => !fut || new Date(e.kickoff_at).getTime() > Date.now())
   .map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`)
   .join("");
 
 function shareSummaryText(r) {
-  const e = ev(r.e);
+  const e = ev(r.event_id);
   const [stLabel] = receiptState(r);
-  return `SlipVault Receipt ${r.id} | ${r.bk} | ${evn(e)} | ${r.sel} (${r.mk}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.cur} | Status: ${stLabel} | SHA-256: ${r.hash.slice(0, 16)}…`;
-}
-
-function settleEventNow(e, customHome = null, customAway = null) {
-  if (!e || e.fin) return false;
-  e.fin = true;
-  if (customHome !== null && customAway !== null && Number.isFinite(customHome) && Number.isFinite(customAway)) {
-    e.hs = Math.max(0, Math.round(customHome));
-    e.as = Math.max(0, Math.round(customAway));
-  } else if (e.sp === "Basketball") {
-    e.hs = 95 + Math.floor(Math.random() * 18);
-    e.as = 90 + Math.floor(Math.random() * 18);
-  } else {
-    e.hs = Math.floor(Math.random() * 4);
-    e.as = Math.floor(Math.random() * 4);
-  }
-
-  for (const p of S.picks) {
-    if (p.e !== e.id || p.st !== "pending") continue;
-    const w = won(p, e);
-    const t = S.tips[p.s];
-    p.st = w ? "won" : "lost";
-    if (t) {
-      t.n++;
-      t.os += Number(p.odds);
-      if (w) t.w++;
-      t.p += w ? (Number(p.odds) - 1) : -1;
-      t.form = ((w ? "W" : "L") + (t.form || "")).slice(0, 5);
-    }
-    for (const b of S.buys) {
-      if (b.p === p.id && b.st === "escrow") {
-        if (!w && p.g) {
-          S.credits += b.amt;
-          b.st = "refunded";
-        } else {
-          b.st = "released";
-          if (p.s === "you") S.earn += b.pay;
-        }
-      }
-    }
-  }
-
-  for (const r of S.receipts) {
-    if (r.e !== e.id || r.oo) continue;
-    r.oo = won(r, e) ? "won" : "lost";
-    r.uo = r.oo;
-  }
-
-  return true;
+  return `SlipVault Receipt ${r.id} | ${r.bookmaker} | ${evn(e)} | ${r.selection} (${r.market}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.currency} | Status: ${stLabel} | SHA-256: ${r.sha256_hash.slice(0, 16)}…`;
 }
 
 function publishPickFormHtml() {
   const futureRecs = S.receipts.filter(r => {
-    if (r.user !== "you") return false;
-    const re = ev(r.e);
-    return re && re.k > Date.now();
+    const re = ev(r.event_id);
+    return re && new Date(re.kickoff_at).getTime() > Date.now();
   });
   return `
     <div class="card">
@@ -639,12 +538,12 @@ function publishPickFormHtml() {
       <label for="p-rec">Attach a pre-kickoff vault receipt (optional)</label>
       <select id="p-rec">
         <option value="">None</option>
-        ${futureRecs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sel)} (${esc(r.mk)}) @ ${r.odds}</option>`).join("")}
+        ${futureRecs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.selection)} (${esc(r.market)}) @ ${r.odds}</option>`).join("")}
       </select>
       <div class="row" style="margin-top:12px">
         <button class="btn" data-act="pub">Seal and publish</button>
       </div>
-      <p class="note">Picks lock with a SHA-256 hash and close 2 minutes before kickoff. Guaranteed-win or fixed-match claims are blocked automatically.</p>
+      <p class="note">Enforced in PostgreSQL: picks close 2 minutes before kickoff and block guaranteed-win hype text.</p>
     </div>
   `;
 }
@@ -652,66 +551,44 @@ function publishPickFormHtml() {
 const V = {
   dash() {
     if (S.role === "seller") {
-      const you = S.tips.you;
-      const myPicks = S.picks.filter(p => p.s === "you");
-      const pendingPicks = myPicks.filter(p => p.st === "pending").length;
+      const you = tipObj(S.userId);
+      const myPicks = S.picks.filter(p => p.seller_id === S.userId);
+      const pendingPicks = myPicks.filter(p => p.status === "pending").length;
       const [pct, tName] = tier(you);
-      const winPct = you.n ? Math.round((you.w / you.n) * 100) : 0;
-      const nextGoal = you.n < 20 ? `${20 - you.n} more settled picks for Verified (80%)` : (you.n < 50 ? `${50 - you.n} more settled picks for Elite (90%)` : "Elite tier unlocked (90%)");
-
       return `
         <div class="card hero seller">
           <div class="pill vi">Seller Studio · ${tName} (${pct}% payout)</div>
           <h1>Publish verified picks. Build your ledger.</h1>
-          <p class="mu">Every pick you drop is sealed with a pre-kickoff SHA-256 hash so buyers trust your track record without screenshots.</p>
+          <p class="mu">Every pick you drop is sealed in Supabase with a SHA-256 hash and pre-kickoff database cutoff.</p>
           <div class="row" style="margin-top:12px">
             <button class="btn" data-go="mypicks">Publish a pick</button>
             <button class="btn alt" data-go="earnings">View earnings</button>
-            <button class="btn alt" data-go="vault">Attach receipt</button>
+            <button class="btn alt" data-go="vault">Seal receipt</button>
           </div>
         </div>
         <div class="g">
           <div class="card stat"><b class="num vi-tx">${myPicks.length}</b><span>Published picks</span></div>
           <div class="card stat"><b class="num warn-tx">${pendingPicks}</b><span>Awaiting result</span></div>
           <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Credits earned</span></div>
-          <div class="card stat"><b class="num info-tx">${pct}%</b><span>Current payout split</span></div>
+          <div class="card stat"><b class="num info-tx">${pct}%</b><span>Payout tier</span></div>
         </div>
         <div class="card">
           <div class="row"><h2>Tipster tier progress</h2>${badges(you)}</div>
           <div style="margin-top:4px">${stats(you)}</div>
-          <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.min(100, Math.max(6, Math.round((you.n / 50) * 100)))}%"></div></div>
-          <div class="sm mu" style="margin-top:7px">${nextGoal} · Current win rate: <b>${winPct}%</b>.</div>
-        </div>
-        <div class="card">
-          <div class="row"><h2>Your latest picks</h2><button class="btn sm alt" data-go="mypicks">Manage all</button></div>
-          ${myPicks.slice(0, 3).map(p => {
-            const e = ev(p.e);
-            const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
-            return `
-              <div class="pick-item">
-                <div class="row">
-                  <b>${esc(evn(e))} · ${esc(p.sel)} (${esc(p.mk)}) @ ${Number(p.odds).toFixed(2)}</b>
-                  <span class="pill ${stCls}">${esc(p.st)}</span>
-                </div>
-                <div class="sm mu">${p.acc === "free" ? "Free" : `${p.price} cr`} · ${esc(p.an.slice(0, 72))}${p.an.length > 72 ? "…" : ""}</div>
-              </div>
-            `;
-          }).join("") || '<div class="mu">You have not published any picks yet. Open <b>My Picks</b> to drop your first pre-kickoff prediction.</div>'}
         </div>
       `;
     }
 
     if (S.role === "admin") {
-      const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
-      const openEvents = S.events.filter(e => !e.fin);
-      const disputes = S.receipts.filter(r => r.dis);
-      const escrowAmt = S.buys.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0);
-
+      const unsettledPast = S.events.filter(e => !e.is_final && new Date(e.kickoff_at).getTime() <= Date.now());
+      const openEvents = S.events.filter(e => !e.is_final);
+      const disputes = S.receipts.filter(r => r.dispute_reason);
+      const escrowAmt = S.buys.filter(b => b.escrow_status === "escrow").reduce((a, b) => a + Number(b.amount), 0);
       return `
         <div class="card hero admin">
           <div class="pill warn">Admin Operations · Oversight Console</div>
           <h1>Platform Integrity &amp; Settlement Control.</h1>
-          <p class="mu">Monitor kicked-off events awaiting scores, audit flagged bookmaker disputes, and inspect the append-only SHA-256 ledger schema.</p>
+          <p class="mu">Settle kicked-off matches via PostgreSQL RPCs, inspect flagged disputes, and verify hash integrity.</p>
           <div class="row" style="margin-top:12px">
             <button class="btn" data-go="settlement">Run settlement (${unsettledPast.length})</button>
             <button class="btn alt" data-go="disputes">Review disputes (${disputes.length})</button>
@@ -724,38 +601,29 @@ const V = {
           <div class="card stat"><b class="num neg">${disputes.length}</b><span>Flagged disputes</span></div>
           <div class="card stat"><b class="num pos">${escrowAmt}</b><span>Credits in escrow</span></div>
         </div>
-        <div class="card">
-          <div class="row"><h2>Events queue</h2><button class="btn sm alt" data-go="settlement">Open console</button></div>
-          ${S.events.map(e => `
-            <div class="pick-item row">
-              <span><b>${esc(evn(e))}</b> <span class="sm mu">· ${esc(e.lg)}</span></span>
-              <span class="pill ${e.fin ? "ok" : (e.k <= Date.now() ? "warn" : "info")}">${status(e)}</span>
-            </div>
-          `).join("")}
-        </div>
       `;
     }
 
-    const mine = S.receipts.filter(r => r.user === "you");
-    const esc_ = S.buys.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0);
-    const nx = S.events.filter(e => e.k > Date.now()).sort((a, b) => a.k - b.k)[0];
-    const topTips = Object.values(S.tips).filter(t => t.n).sort((a, b) => roi(b) - roi(a));
+    const mine = S.receipts.filter(r => r.user_id === S.userId);
+    const esc_ = S.buys.filter(b => b.escrow_status === "escrow").reduce((a, b) => a + Number(b.amount), 0);
+    const nx = S.events.filter(e => new Date(e.kickoff_at).getTime() > Date.now()).sort((a, b) => new Date(a.kickoff_at) - new Date(b.kickoff_at))[0];
+    const topTips = Object.values(S.profiles).filter(t => Number(t.settled_picks || 0) > 0).sort((a, b) => roi(b) - roi(a));
     return `
       <div class="card hero">
         <div class="pill info">Buyer Workspace · Pre-Kickoff Verified</div>
         <h1>Lock the slip before the first whistle.</h1>
-        <p class="mu">Browse audited tipsters, unlock verified picks with escrow protection, seal your external bet slips, and check bookmaker trust scores.</p>
+        <p class="mu">Browse audited tipsters, unlock picks with escrow protection, and seal external bet slips in Supabase.</p>
         <div class="row" style="margin-top:12px">
           <button class="btn" data-go="marketplace">Browse arena</button>
           <button class="btn alt" data-go="vault">Seal a slip</button>
-          <button class="btn alt" data-go="wallet">Top up credits</button>
+          <button class="btn alt" data-go="wallet">Wallet</button>
         </div>
       </div>
       <div class="g">
         <div class="card stat"><b class="num pos">${S.credits}</b><span>Available credits</span></div>
         <div class="card stat"><b class="num info-tx">${mine.length}</b><span>Sealed slips</span></div>
         <div class="card stat"><b class="num warn-tx">${esc_}</b><span>In escrow</span></div>
-        <div class="card stat"><b class="num">${nx ? cd(nx.k) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
+        <div class="card stat"><b class="num">${nx ? cd(nx.kickoff_at) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
       </div>
       <div class="card">
         <div class="row"><h2>Top tipsters by ROI</h2><button class="btn sm alt" data-go="marketplace">Open Arena</button></div>
@@ -764,14 +632,13 @@ const V = {
           const barW = Math.min(100, Math.max(8, Math.round((rVal + 15) * 2.2)));
           return `
             <div class="pick-item">
-              <b>${esc(t.name)}</b> ${badges(t)}<br>
+              <b>${esc(t.display_name)}</b> ${badges(t)}<br>
               ${stats(t)}
               <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${barW}%"></div></div>
             </div>
           `;
-        }).join("")}
+        }).join("") || '<div class="mu">No settled tipster records yet.</div>'}
       </div>
-      <div class="note">Non-custodial &amp; 18+: SlipVault logs cryptographic pre-kickoff proofs and analytics. It never accepts bets or holds wagering money.</div>
     `;
   },
 
@@ -779,31 +646,26 @@ const V = {
     const f = S.f;
     const q = (S.mq || "").trim().toLowerCase();
     const ps = S.picks.filter(p => {
-      const t = S.tips[p.s] || { n: 0, p: 0, name: p.s };
-      const e = ev(p.e);
+      const t = tipObj(p.seller_id);
+      const e = ev(p.event_id);
       if (!e) return false;
-      if (f.sp && e.sp !== f.sp) return false;
+      if (f.sp && e.sport !== f.sp) return false;
       if (f.roi !== "" && roi(t) < +f.roi) return false;
-      if (f.min !== "" && t.n < +f.min) return false;
-      if (f.pr && p.acc !== f.pr) return false;
-      if (f.own && !p.staked) return false;
+      if (f.min !== "" && Number(t.settled_picks || 0) < +f.min) return false;
+      if (f.pr && p.access_tier !== f.pr) return false;
+      if (f.own && !p.staked_own_money) return false;
       if (q) {
-        const hay = `${t.name} ${e.h} ${e.a} ${e.lg} ${p.mk} ${p.sel} ${p.an}`.toLowerCase();
+        const hay = `${t.display_name} ${e.home_team} ${e.away_team} ${e.league} ${p.market} ${p.selection} ${p.analysis}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    const hasFilters = !!(q || f.sp || f.roi !== "" || f.min !== "" || f.pr || f.own);
-
     return `
       <h1>Tipster Arena</h1>
       <div class="card">
-        <div class="row">
-          <label for="m-q" style="margin:0">Search tipster, fixture, or market</label>
-          ${hasFilters ? '<button class="btn sm alt" data-act="clearFilters">Clear filters</button>' : ""}
-        </div>
-        <input id="m-q" value="${esc(S.mq)}" placeholder="e.g. Arsenal, Amara, 1X2">
+        <label for="m-q" style="margin:0">Search tipster, fixture, or market</label>
+        <input id="m-q" value="${esc(S.mq)}" placeholder="e.g. Arsenal, 1X2">
         <div class="f2">
           <div>
             <label for="f-sp">Sport</label>
@@ -820,156 +682,89 @@ const V = {
               ${[["free", "Free"], ["pay", "Pay-per-pick"], ["sub", "Subscription"]].map(([v, l]) => `<option value="${v}"${f.pr === v ? " selected" : ""}>${l}</option>`).join("")}
             </select>
           </div>
-          <div>
-            <label for="f-roi">Minimum ROI %</label>
-            <input id="f-roi" type="number" step="0.1" value="${esc(f.roi)}" placeholder="e.g. 5">
-          </div>
-          <div>
-            <label for="f-min">Minimum settled picks</label>
-            <input id="f-min" type="number" value="${esc(f.min)}" placeholder="e.g. 20">
-          </div>
         </div>
-        <label style="display:flex;gap:8px;align-items:center">
-          <input id="f-own" type="checkbox" style="width:auto;min-height:auto"${f.own ? " checked" : ""}>
-          <span>Staked own money only</span>
-        </label>
       </div>
-
       ${ps.map(p => {
-        const t = S.tips[p.s] || { id: p.s, name: p.s, n: 0, w: 0, p: 0, os: 0, form: "" };
-        const e = ev(p.e);
-        const vis = p.acc === "free" || p.s === "you" || (e && e.k <= Date.now()) || S.buys.some(b => b.p === p.id);
-        const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
+        const t = tipObj(p.seller_id);
+        const e = ev(p.event_id);
+        const kicked = e && new Date(e.kickoff_at).getTime() <= Date.now();
+        const vis = p.access_tier === "free" || p.seller_id === S.userId || kicked || S.buys.some(b => b.pick_id === p.id);
+        const stCls = p.status === "won" ? "ok" : p.status === "lost" ? "bad" : "info";
         return `
           <div class="card">
             <div class="row">
-              <b>${esc(t.name)}</b>
+              <b>${esc(t.display_name)}</b>
               <span>
-                ${p.staked ? '<span class="pill ok">Staked own money</span>' : ""}
-                ${p.g ? '<span class="pill warn">Credit refund if missed</span>' : ""}
-                <span class="pill ${stCls}">${esc(p.st)}</span>
+                ${p.staked_own_money ? '<span class="pill ok">Staked own money</span>' : ""}
+                <span class="pill ${stCls}">${esc(p.status)}</span>
               </span>
             </div>
             <div style="margin-top:4px">${badges(t)}</div>
             <div style="margin-top:4px">${stats(t)}</div>
             <hr style="border:0;border-top:1px solid var(--bd);margin:10px 0">
-            <div class="mu">${esc(e.sp)} · ${esc(e.lg)} · ${esc(evn(e))} · ${status(e)}</div>
+            <div class="mu">${esc(e.sport)} · ${esc(e.league)} · ${esc(evn(e))} · ${status(e)}</div>
             <div class="${vis ? "" : "blur"}" style="font-size:17px;margin:6px 0">
-              <b>${vis ? `${esc(p.sel)} (${esc(p.mk)}) @ ${Number(p.odds).toFixed(2)}` : "Hidden selection @ 0.00"}</b>
+              <b>${vis ? `${esc(p.selection)} (${esc(p.market)}) @ ${Number(p.odds).toFixed(2)}` : "Hidden selection @ 0.00"}</b>
             </div>
-            <div class="${vis ? "mu" : "mu blur"}">${vis ? esc(p.an) : "Analysis unlocks after purchase or kickoff."}</div>
+            <div class="${vis ? "mu" : "mu blur"}">${vis ? esc(p.analysis) : "Analysis unlocks after purchase or kickoff."}</div>
             <div class="row" style="margin-top:10px">
-              <span class="num">${p.acc === "free" ? "Free" : `${p.price} credits${p.acc === "sub" ? " / month" : ""}`}</span>
+              <span class="num">${p.access_tier === "free" ? "Free" : `${p.price_credits} credits`}</span>
               ${vis
                 ? `<button class="btn sm alt" data-ver="pick-${p.id}">Inspect proof</button>`
-                : `<button class="btn sm" data-buy="${p.id}">Unlock pick (${p.price} cr)</button>`}
+                : `<button class="btn sm" data-buy="${p.id}">Unlock pick (${p.price_credits} cr)</button>`}
             </div>
-            <div class="hash" style="margin-top:8px">SHA-256 ${p.hash}</div>
+            <div class="hash" style="margin-top:8px">SHA-256 ${p.sha256_hash}</div>
           </div>
         `;
-      }).join("") || '<div class="card mu">No picks match your current filters.</div>'}
+      }).join("") || '<div class="card mu">No picks found in Supabase yet.</div>'}
     `;
   },
 
   mypicks() {
-    const myPicks = S.picks.filter(p => p.s === "you");
+    const myPicks = S.picks.filter(p => p.seller_id === S.userId);
     return `
       <h1>My Picks &amp; Composer</h1>
       ${publishPickFormHtml()}
       <h2>Your sealed picks (${myPicks.length})</h2>
       ${myPicks.map(p => {
-        const e = ev(p.e);
-        const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
+        const e = ev(p.event_id);
         return `
           <div class="card">
             <div class="row">
-              <b>${esc(evn(e))} · ${esc(p.sel)} (${esc(p.mk)}) @ ${Number(p.odds).toFixed(2)}</b>
-              <span>
-                ${p.staked ? '<span class="pill ok">Staked own money</span>' : ""}
-                <span class="pill ${stCls}">${esc(p.st)}</span>
-              </span>
+              <b>${esc(evn(e))} · ${esc(p.selection)} (${esc(p.market)}) @ ${Number(p.odds).toFixed(2)}</b>
+              <span class="pill info">${esc(p.status)}</span>
             </div>
-            <div class="mu" style="margin-top:4px">${esc(e ? e.lg : "")} · ${e ? status(e) : ""} · ${p.acc === "free" ? "Free" : `${p.price} cr (${p.acc})`}</div>
-            <p style="margin:6px 0">${esc(p.an)}</p>
-            <div class="hash">SHA-256 ${p.hash}</div>
-            <div class="row" style="margin-top:8px">
-              <button class="btn sm alt" data-ver="pick-${p.id}">Open in verifier</button>
-            </div>
+            <p style="margin:6px 0">${esc(p.analysis)}</p>
+            <div class="hash">SHA-256 ${p.sha256_hash}</div>
           </div>
         `;
-      }).join("") || '<div class="card mu">No picks published yet. Use the form above to lock your first prediction.</div>'}
+      }).join("") || '<div class="card mu">No picks published yet.</div>'}
     `;
   },
 
   earnings() {
-    const you = S.tips.you;
+    const you = tipObj(S.userId);
     const [pct, tName] = tier(you);
-    const myPickIds = new Set(S.picks.filter(p => p.s === "you").map(p => p.id));
-    const sales = S.buys.filter(b => myPickIds.has(b.p));
     return `
       <h1>Seller Earnings</h1>
       <div class="g">
-        <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Total credits earned</span></div>
-        <div class="card stat"><b class="num vi-tx">${pct}%</b><span>${tName} revenue split</span></div>
-        <div class="card stat"><b class="num info-tx">${sales.length}</b><span>Pick sales</span></div>
-      </div>
-      <div class="card">
-        <h2>Payout tiers</h2>
-        <p class="mu" style="margin:0">
-          <b>Standard:</b> 65% seller / 35% platform<br>
-          <b>Verified (20+ settled picks &amp; ROI &gt; 5%):</b> 80% / 20%<br>
-          <b>Elite (50+ settled picks &amp; ROI &gt; 12%):</b> 90% / 10%
-        </p>
-      </div>
-      <div class="card tbl">
-        <h2>Sales &amp; escrow ledger</h2>
-        <table>
-          <thead><tr><th>Pick</th><th>Gross</th><th>Platform fee</th><th>Your payout</th><th>Status</th></tr></thead>
-          <tbody>
-            ${sales.map(b => `
-              <tr>
-                <td>#${b.p}</td>
-                <td class="num">${b.amt}</td>
-                <td class="num">${Number(b.fee).toFixed(1)}</td>
-                <td class="num">${Number(b.pay).toFixed(1)}</td>
-                <td><span class="pill ${b.st === "released" ? "ok" : "warn"}">${esc(b.st)}</span></td>
-              </tr>
-            `).join("") || '<tr><td colspan="5" class="mu">No sales on your published picks yet.</td></tr>'}
-          </tbody>
-        </table>
+        <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Credits earned</span></div>
+        <div class="card stat"><b class="num vi-tx">${pct}%</b><span>${tName} payout split</span></div>
       </div>
     `;
   },
 
   vault() {
-    const allMine = S.receipts.filter(r => r.user === "you");
-    const rf = S.rFilter || "all";
-    const filtered = allMine.filter(r => {
-      const [st] = receiptState(r);
-      if (rf === "all") return true;
-      return st.toLowerCase() === rf;
-    });
+    const allMine = S.receipts.filter(r => r.user_id === S.userId);
     const opts = evOpts(true);
-
-    const counts = {
-      all: allMine.length,
-      pending: allMine.filter(r => receiptState(r)[0] === "Pending").length,
-      won: allMine.filter(r => receiptState(r)[0] === "Won").length,
-      lost: allMine.filter(r => receiptState(r)[0] === "Lost").length,
-      disputed: allMine.filter(r => receiptState(r)[0] === "Disputed").length
-    };
-
     return `
       <h1>Slip Vault</h1>
       <div class="card">
         <h2>Seal a bet slip before kickoff</h2>
-        <label for="v-img">Slip screenshot (optional · simulated OCR)</label>
-        <input type="file" id="v-img" accept="image/*">
-        <div id="ocr" class="sm mu" style="margin-top:4px">Attach a slip screenshot to test simulated field extraction, or enter details manually.</div>
         <div class="f2">
           <div>
             <label for="v-bk">Bookmaker</label>
-            <select id="v-bk">${S.books.map(b => `<option value="${esc(b.n)}">${esc(b.n)}</option>`).join("")}</select>
+            <select id="v-bk">${S.books.map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join("")}</select>
           </div>
           <div>
             <label for="v-code">Booking code</label>
@@ -977,7 +772,7 @@ const V = {
           </div>
           <div style="grid-column:1/-1">
             <label for="v-e">Fixture (must be before kickoff)</label>
-            <select id="v-e">${opts || '<option value="">No upcoming fixtures available</option>'}</select>
+            <select id="v-e">${opts || '<option value="">No upcoming fixtures</option>'}</select>
           </div>
           <div>
             <label for="v-mk">Market</label>
@@ -999,169 +794,77 @@ const V = {
         <div class="row" style="margin-top:12px">
           <button class="btn" data-act="lock" ${opts ? "" : "disabled"}>Seal receipt</button>
         </div>
-        <p class="note">SlipVault stamps a pre-kickoff SHA-256 proof for your records. No betting funds are moved or held here.</p>
       </div>
-      <div id="cert"></div>
-
-      <div class="row">
-        <h2 style="margin:0">Your sealed receipts (${filtered.length}/${allMine.length})</h2>
-      </div>
-      <div class="seg" role="group" aria-label="Filter receipts by status">
-        ${[["all", "All"], ["pending", "Pending"], ["won", "Won"], ["lost", "Lost"], ["disputed", "Disputed"]].map(([k, lbl]) => `
-          <button class="btn sm ${rf === k ? "" : "alt"}" data-rfilt="${k}">${lbl} (${counts[k]})</button>
-        `).join("")}
-      </div>
-      ${filtered.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts in this status filter yet.</div>'}
+      <h2>Your sealed receipts (${allMine.length})</h2>
+      ${allMine.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts sealed yet.</div>'}
     `;
   },
 
   bookmakers() {
-    const rows = bookStats().sort((a, b) => b.ts - a.ts);
     return `
       <h1>Bookmaker Radar</h1>
       <div class="card tbl">
         <table>
-          <thead>
-            <tr>
-              <th>Bookmaker</th>
-              <th>Trust</th>
-              <th>Dispute rate</th>
-              <th>Void rate</th>
-              <th>Consistency</th>
-              <th>Rating</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Bookmaker</th><th>Trust</th><th>Disputes</th><th>Voids</th><th>Rating</th></tr></thead>
           <tbody>
-            ${rows.map(b => `
+            ${S.books.map(b => `
               <tr>
-                <td><b>${esc(b.n)}</b> <span class="sm mu">(${b.l})</span></td>
-                <td class="num"><b class="${b.ts >= 80 ? "pos" : b.ts < 65 ? "neg" : "warn-tx"}">${b.ts}</b></td>
-                <td class="num">${(b.dr * 100).toFixed(1)}%</td>
-                <td class="num">${(b.vr * 100).toFixed(1)}%</td>
-                <td class="num">${b.cons.toFixed(1)}%</td>
-                <td class="num">${b.r.toFixed(1)}/5</td>
+                <td><b>${esc(b.name)}</b> <span class="sm mu">(${b.total_logged})</span></td>
+                <td class="num"><b class="${b.trust_score >= 80 ? "pos" : b.trust_score < 65 ? "neg" : "warn-tx"}">${b.trust_score}</b></td>
+                <td class="num">${b.dispute_rate_pct}%</td>
+                <td class="num">${b.void_rate_pct}%</td>
+                <td class="num">${Number(b.user_rating).toFixed(1)}/5</td>
               </tr>
             `).join("")}
           </tbody>
         </table>
       </div>
-      <p class="note">Radar scores combine logged slips, user-submitted disputes with evidence, and settlement mismatches. Flagged disputes are user allegations until verified.</p>
     `;
   },
 
   verify() {
-    const q = (S.vq || "").trim();
-    const ql = q.toLowerCase();
-    const match = ql.length >= 6
-      ? (
-        S.receipts.find(x => x.id.toLowerCase() === ql || x.hash.startsWith(ql))
-        || S.picks.find(x => ("pick-" + x.id) === ql || x.hash.startsWith(ql))
-      )
-      : null;
-
     return `
       <h1>${S.role === "admin" ? "Audit & Proof Verifier" : "Proof Verifier"}</h1>
       <div class="card">
-        <label for="v-q">Receipt ID, pick ID, or SHA-256 hash prefix (6+ chars)</label>
+        <label for="v-q">Receipt ID, pick ID, or SHA-256 hash prefix</label>
         <div class="row">
-          <input id="v-q" value="${esc(S.vq)}" placeholder="e.g. SV-9A41C2D7 or pick-1" style="flex:1;min-width:180px">
+          <input id="v-q" value="${esc(S.vq)}" placeholder="e.g. SV-... or pick-1" style="flex:1;min-width:180px">
           <button class="btn" data-act="look">Verify</button>
         </div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:10px">
           <input type="checkbox" id="tmp" style="width:auto;min-height:auto"${S.tamper ? " checked" : ""}>
-          <span>Simulate tampering (alters odds by +0.50 before recomputing hash)</span>
+          <span>Simulate tampering (+0.50 odds before recomputing SHA-256)</span>
         </label>
       </div>
-      <div id="vres">
-        ${!ql
-          ? '<div class="card mu">Enter a receipt ID, pick ID (such as <b>pick-1</b>), or hash prefix. Seeded IDs: <b>SV-9A41C2D7</b>, <b>SV-3B77E90A</b>, <b>SV-C5D80F13</b>.</div>'
-          : (ql.length < 6
-            ? '<div class="card warn-tx">Enter at least 6 characters to run a lookup.</div>'
-            : (match ? '<div class="card mu">Checking cryptographic hash…</div>' : '<div class="card neg">No matching receipt or pick found. Check the ID or hash and try again.</div>'))}
-      </div>
+      <div id="vres"></div>
     `;
   },
 
   wallet() {
-    const mine = S.buys;
     return `
       <h1>Buyer Wallet</h1>
       <div class="g">
         <div class="card stat"><b class="num info-tx">${S.credits}</b><span>Credits available</span></div>
-        <div class="card stat"><b class="num warn-tx">${mine.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0)}</b><span>In escrow</span></div>
-        <div class="card stat"><b class="num pos">${mine.length}</b><span>Unlocked picks</span></div>
-      </div>
-
-      <div class="card">
-        <h2>Top up credits</h2>
-        <div class="f2">
-          <div>
-            <label for="w-gw">Payment rail (simulated)</label>
-            <select id="w-gw">
-              <option>M-Pesa</option>
-              <option>Flutterwave</option>
-              <option>Paystack</option>
-              <option>Card</option>
-            </select>
-          </div>
-          <div>
-            <label for="w-amt">Credits amount</label>
-            <input id="w-amt" type="number" min="1" step="1" value="200">
-          </div>
-        </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn" data-act="topup">Top up (simulated)</button>
-        </div>
-        <p class="note">Credits unlock picks and analytical tools only; they cannot be wagered or cashed out as betting stakes.</p>
-      </div>
-
-      <div class="card tbl">
-        <h2>Your unlocked picks &amp; escrow</h2>
-        <table>
-          <thead><tr><th>Pick</th><th>Paid</th><th>Fee</th><th>Seller</th><th>Status</th></tr></thead>
-          <tbody>
-            ${mine.map(b => `
-              <tr>
-                <td>#${b.p}</td>
-                <td class="num">${b.amt}</td>
-                <td class="num">${Number(b.fee).toFixed(1)}</td>
-                <td class="num">${Number(b.pay).toFixed(1)}</td>
-                <td><span class="pill ${b.st === "released" ? "ok" : "warn"}">${esc(b.st)}</span></td>
-              </tr>
-            `).join("") || '<tr><td colspan="5" class="mu">No pick purchases recorded yet.</td></tr>'}
-          </tbody>
-        </table>
+        <div class="card stat"><b class="num pos">${S.buys.length}</b><span>Unlocked picks</span></div>
       </div>
     `;
   },
 
   settlement() {
-    const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
-    const futureEvents = S.events.filter(e => !e.fin && e.k > Date.now());
+    const unsettledPast = S.events.filter(e => !e.is_final && new Date(e.kickoff_at).getTime() <= Date.now());
+    const openEvents = S.events.filter(e => !e.is_final);
     return `
       <h1>Admin Settlement Console</h1>
       <div class="card">
         <h2>Batch settle kicked-off events</h2>
-        <p class="mu">Kicked-off unsettled matches ready for batch settlement: <b>${unsettledPast.length}</b>.</p>
         <button class="btn" data-act="settle">Settle kicked-off matches (${unsettledPast.length})</button>
       </div>
       <div class="card">
         <h2>Custom score settlement</h2>
         <div class="f2">
-          <div>
-            <label for="s-ev">Select unsettled match</label>
-            <select id="s-ev">
-              ${[...unsettledPast, ...futureEvents].map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`).join("") || '<option value="">All matches settled</option>'}
-            </select>
-          </div>
-          <div>
-            <label for="s-hs">Home score</label>
-            <input id="s-hs" type="number" min="0" value="2">
-          </div>
-          <div>
-            <label for="s-as">Away score</label>
-            <input id="s-as" type="number" min="0" value="1">
-          </div>
+          <div><label for="s-ev">Match</label><select id="s-ev">${openEvents.map(e => `<option value="${e.id}">${esc(evn(e))}</option>`).join("")}</select></div>
+          <div><label for="s-hs">Home score</label><input id="s-hs" type="number" min="0" value="2"></div>
+          <div><label for="s-as">Away score</label><input id="s-as" type="number" min="0" value="1"></div>
         </div>
         <div class="row" style="margin-top:10px">
           <button class="btn" data-act="settleOne">Settle selected match with score</button>
@@ -1171,53 +874,33 @@ const V = {
   },
 
   disputes() {
-    const list = S.receipts.filter(r => r.dis);
+    const list = S.receipts.filter(r => r.dispute_reason);
     return `
       <h1>Flagged Disputes (${list.length})</h1>
-      ${list.map(r => {
-        const e = ev(r.e);
-        return `
-          <div class="card">
-            <div class="row">
-              <b>${esc(r.id)} · ${esc(r.bk)}</b>
-              <span class="pill warn">${esc(r.dis.r)}</span>
-            </div>
-            <div class="mu" style="margin-top:4px">${esc(evn(e))} · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)} · Stake ${esc(r.stake)} ${esc(r.cur)}</div>
-            <p style="margin:8px 0">${esc(r.dis.x)}</p>
-            <div class="hash">SHA-256 ${r.hash}</div>
-            <div class="row" style="margin-top:8px">
-              <button class="btn sm alt" data-ver="${esc(r.id)}">Audit hash</button>
-            </div>
-          </div>
-        `;
-      }).join("") || '<div class="card mu">No disputes are currently flagged.</div>'}
+      ${list.map(r => `
+        <div class="card">
+          <b>${esc(r.id)} · ${esc(r.bookmaker)}</b> <span class="pill warn">${esc(r.dispute_reason)}</span>
+          <p style="margin:6px 0">${esc(r.dispute_notes)}</p>
+          <div class="hash">SHA-256 ${r.sha256_hash}</div>
+        </div>
+      `).join("") || '<div class="card mu">No disputes flagged.</div>'}
     `;
   },
 
   schema() {
     return `
-      <h1>Backend Schema &amp; API Spec</h1>
+      <h1>Backend Schema &amp; RPCs</h1>
       <div class="card">
-        <div class="row"><h2>Production Blueprint</h2><span class="pill vi">Supabase Ready</span></div>
-        <p class="mu">Enforce pre-kickoff timestamps, role-based access (RLS), and append-only SHA-256 hashes server-side when connecting a live database.</p>
-        <div class="schema-box">-- PostgreSQL / Supabase Core Tables
-events(id, sport, league, home_team, away_team, kickoff_at, is_final, home_score, away_score)
-receipts(id, user_id, bookmaker, booking_code, event_id, market, selection, odds, stake, currency, locked_at, sha256_hash)
-picks(id, tipster_id, event_id, market, selection, odds, access_tier, price_credits, analysis, locked_at, sha256_hash, status)
-disputes(id, receipt_id, user_id, category, evidence_note, created_at)
-
--- Core API Routes
-POST /api/receipts/lock      -> rejects if now() >= event.kickoff_at; computes SHA-256
-POST /api/picks/publish      -> rejects if now() >= event.kickoff_at - 2m; blocks hype copy
-POST /api/settlement/run     -> admin/cron settles finished events, updates ROI &amp; escrow
-GET  /api/verify/:id         -> returns stored record + live SHA-256 verification status</div>
+        <div class="schema-box">Tables: profiles, bookmakers, events, receipts, picks, pick_purchases
+Views: public_proofs, bookmaker_radar
+RPCs: unlock_pick(p_pick_id), settle_event(p_event_id, p_home_score, p_away_score), settle_kicked_off_events()</div>
       </div>
     `;
   }
 };
 
 function certCard(r, full) {
-  const e = ev(r.e);
+  const e = ev(r.event_id);
   const [stLabel, stCls] = receiptState(r);
   return `
     <div class="cert card" style="margin-top:10px">
@@ -1229,28 +912,20 @@ function certCard(r, full) {
           </div>
           <div class="num" style="font-weight:800;color:var(--cy)">${esc(r.id)}</div>
           <div class="mu" style="margin-top:4px">
-            ${esc(r.bk)} · code <b>${esc(r.code || "-")}</b><br>
-            ${esc(evn(e))} (${e && e.fin ? `Final ${e.hs}-${e.as}` : esc(status(e || {}))}) · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)}<br>
-            Stake ${esc(r.stake)} ${esc(r.cur)} · sealed ${fmtUtc(r.at)}
-          </div>
-          <div style="margin-top:8px">
-            ${r.oo
-              ? `<span class="pill ${r.oo === "won" ? "ok" : "bad"}">Official: ${esc(r.oo)}</span>`
-              : '<span class="pill warn">Awaiting result</span>'}
-            ${r.dis ? `<span class="pill warn">Disputed: ${esc(r.dis.r)}</span>` : ""}
+            ${esc(r.bookmaker)} · code <b>${esc(r.booking_code || "-")}</b><br>
+            ${esc(evn(e))} · ${esc(r.selection)} (${esc(r.market)}) @ ${Number(r.odds).toFixed(2)}<br>
+            Stake ${esc(r.stake)} ${esc(r.currency)} · sealed ${fmtUtc(r.locked_at)}
           </div>
         </div>
-        ${qr(r.hash)}
+        ${qr(r.sha256_hash)}
       </div>
-      <div class="hash" style="margin-top:8px">SHA-256 ${r.hash}</div>
+      <div class="hash" style="margin-top:8px">SHA-256 ${r.sha256_hash}</div>
       ${full ? `
         <div class="row" style="margin-top:10px">
           <button class="btn sm alt" data-ver="${esc(r.id)}">Open in verifier</button>
           <button class="btn sm alt" data-copy="${esc(r.id)}">Copy ID</button>
           <button class="btn sm alt" data-share="${esc(r.id)}">Copy summary</button>
-          ${r.oo && !r.dis ? `<button class="btn sm alt" data-dis="${esc(r.id)}">Flag a dispute</button>` : ""}
         </div>
-        <div id="d-${esc(r.id)}"></div>
       ` : ""}
     </div>
   `;
@@ -1261,190 +936,120 @@ async function showVerify() {
   const ql = q.toLowerCase();
   if (ql.length < 6) return;
 
-  const r = S.receipts.find(x => x.id.toLowerCase() === ql || x.hash.startsWith(ql));
-  const p = !r ? S.picks.find(x => ("pick-" + x.id) === ql || x.hash.startsWith(ql)) : null;
+  const r = S.receipts.find(x => x.id.toLowerCase() === ql || x.sha256_hash.startsWith(ql));
+  const p = !r ? S.picks.find(x => ("pick-" + x.id) === ql || x.sha256_hash.startsWith(ql)) : null;
   const o = r || p;
   if (!o) return;
 
   const base = r
-    ? { id: r.id, user: r.user, bk: r.bk, code: r.code, e: r.e, mk: r.mk, sel: r.sel, odds: r.odds, stake: r.stake, cur: r.cur, at: r.at }
-    : { id: p.id, s: p.s, e: p.e, mk: p.mk, sel: p.sel, odds: p.odds, u: p.u, price: p.price, acc: p.acc, an: p.an, at: p.at };
+    ? { id: r.id, user_id: r.user_id, bookmaker: r.bookmaker, booking_code: r.booking_code, event_id: r.event_id, market: r.market, selection: r.selection, odds: r.odds, stake: r.stake, currency: r.currency }
+    : { seller_id: p.seller_id, event_id: p.event_id, market: p.market, selection: p.selection, odds: p.odds, units: p.units, access_tier: p.access_tier, price_credits: p.price_credits, analysis: p.analysis };
 
   if (S.tamper) base.odds = +(Number(base.odds) + 0.5).toFixed(2);
   const recomputed = await mkHash(base);
-  const ok = recomputed === o.hash;
+  const ok = recomputed === o.sha256_hash;
 
   const box = $("#vres");
   if (!box) return;
   box.innerHTML = `
     <div class="card" style="border-color:${ok ? "var(--li)" : "var(--rd)"}">
       <h2 class="${ok ? "pos" : "neg"}">${ok ? "Integrity confirmed (SHA-256 match)" : "Hash mismatch — record modified"}</h2>
-      <div class="mu">
-        ${r ? `Bet receipt <b>${esc(r.id)}</b>` : `Prediction pick <b>pick-${p.id}</b>`}<br>
-        Sealed ${fmtUtc(o.at)}
-      </div>
-      <div class="hash" style="margin-top:8px">Stored:     ${o.hash}<br>Recomputed: ${recomputed}</div>
-      <p style="margin:10px 0 0">
-        Settlement: <b>${esc(r ? (r.oo || "pending") : p.st)}</b>
-        ${r && r.dis ? ` · Disputed (${esc(r.dis.r)}: ${esc(r.dis.x)})` : ""}
-      </p>
+      <div class="hash">Stored:     ${o.sha256_hash}<br>Recomputed: ${recomputed}</div>
     </div>
   `;
 }
 
-const BAN = /(100\s*%\s*(sure|win|safe)|guarantee[d]?\s*(win|profit|return)|fixed\s*match|sure\s*win|can'?t\s*lose|risk[- ]?free)/i;
-
 const acts = {
-  clearFilters() {
-    S.mq = "";
-    S.f = { sp: "", roi: "", min: "", pr: "", own: false };
-    persist();
-    render();
-    toast("Cleared arena filters.");
-  },
-
   async pub() {
-    if (S.role !== "seller") return toast("Switch role to Seller to publish picks.", true);
-    const e = ev(+$("#p-e").value);
-    if (!e) return toast("Select an upcoming event first.", true);
-    if (e.k - Date.now() < 2 * M) return toast("Rejected: picks close 2 minutes before kickoff.", true);
-
+    if (!S.userId) await ensureAuth();
+    const event_id = +$("#p-e").value;
+    const market = $("#p-mk").value;
+    const selection = $("#p-sel").value;
     const odds = +$("#p-odds").value;
-    if (!(odds > 1)) return toast("Enter valid decimal odds greater than 1.00.", true);
+    const access_tier = $("#p-acc").value;
+    const price_credits = access_tier === "free" ? 0 : Math.max(0, +$("#p-price").value || 0);
+    const analysis = $("#p-an").value.trim();
 
-    const acc = $("#p-acc").value;
-    const price = acc === "free" ? 0 : Math.max(0, +$("#p-price").value || 0);
-    if (acc !== "free" && price <= 0) return toast("Enter a credit price greater than 0 for paid picks.", true);
-
-    const an = $("#p-an").value.trim();
-    if (an.length < 10) return toast("Add at least 10 characters of analysis.", true);
-    if (BAN.test(an)) return toast("Rejected: remove guaranteed-win or hype language.", true);
-
-    const o = {
-      id: S.picks.length + 1,
-      s: "you",
-      e: e.id,
-      mk: $("#p-mk").value,
-      sel: $("#p-sel").value,
+    const payload = {
+      seller_id: S.userId,
+      event_id,
+      market,
+      selection,
       odds,
-      u: 1,
-      price,
-      acc,
-      an,
-      at: Date.now()
+      units: 1,
+      access_tier,
+      price_credits,
+      analysis,
+      staked_own_money: !!$("#p-rec").value
     };
+    payload.sha256_hash = await mkHash(payload);
 
-    S.picks.unshift({
-      ...o,
-      g: false,
-      staked: !!$("#p-rec").value,
-      hash: await mkHash(o),
-      st: "pending"
-    });
-    persist();
-    toast("Pick sealed with hash " + S.picks[0].hash.slice(0, 10) + "…");
+    const { error } = await sb.from("picks").insert([payload]);
+    if (error) return toast(error.message, true);
+    toast("Pick sealed in Supabase.");
+    await syncCloud();
     render();
   },
 
   async lock() {
-    const e = ev(+$("#v-e").value);
-    if (!e) return toast("Select an upcoming fixture first.", true);
-    if (e.k <= Date.now()) return toast("Too late: slips must be sealed before kickoff.", true);
-
+    if (!S.userId) await ensureAuth();
+    const id = "SV-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const event_id = +$("#v-e").value;
+    const bookmaker = $("#v-bk").value;
+    const booking_code = ($("#v-code").value || "").trim();
+    const market = $("#v-mk").value;
+    const selection = $("#v-sel").value;
     const odds = +$("#v-odds").value;
     const stake = +$("#v-stake").value;
-    if (!(odds > 1) || !(stake > 0)) return toast("Enter valid odds (> 1.00) and stake (> 0).", true);
 
-    const code = ($("#v-code").value || "").trim();
-    const o = {
-      id: "SV-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
-      user: "you",
-      bk: $("#v-bk").value,
-      code,
-      e: e.id,
-      mk: $("#v-mk").value,
-      sel: $("#v-sel").value,
+    const payload = {
+      id,
+      user_id: S.userId,
+      bookmaker,
+      booking_code,
+      event_id,
+      market,
+      selection,
       odds,
       stake,
-      cur: "KES",
-      at: Date.now()
+      currency: "KES"
     };
+    payload.sha256_hash = await mkHash(payload);
 
-    const r = {
-      ...o,
-      hash: await mkHash(o),
-      shot: ($("#v-img").files[0] || {}).name || null,
-      uo: null,
-      oo: null,
-      dis: null
-    };
-
-    S.receipts.unshift(r);
-    S.rFilter = "all";
-    persist();
+    const { error } = await sb.from("receipts").insert([payload]);
+    if (error) return toast(error.message, true);
+    toast("Receipt sealed in Supabase (" + id + ").");
+    await syncCloud();
     render();
-    const certBox = $("#cert");
-    if (certBox) certBox.innerHTML = certCard(r, false);
-    toast("Receipt sealed (" + r.id + ").");
   },
 
   look() {
-    const inp = $("#v-q");
-    const tmp = $("#tmp");
-    if (inp) S.vq = inp.value;
-    if (tmp) S.tamper = tmp.checked;
-    persist();
+    S.vq = ($("#v-q")?.value || "").trim();
+    S.tamper = !!$("#tmp")?.checked;
+    showVerify();
+  },
+
+  async settle() {
+    const { data, error } = await sb.rpc("settle_kicked_off_events");
+    if (error) return toast(error.message, true);
+    toast("Settled " + (data?.settled_events ?? 0) + " kicked-off event(s).");
+    await syncCloud();
     render();
   },
 
-  topup() {
-    const amt = Math.round(+$("#w-amt").value || 0);
-    if (!(amt > 0)) return toast("Enter a positive credit amount.", true);
-    S.credits += amt;
-    persist();
-    toast("Added " + amt + " credits via " + $("#w-gw").value + " (simulated).");
-    render();
-  },
-
-  settle() {
-    if (S.role !== "admin") return toast("Switch role to Admin to run settlement.", true);
-    let settledEvents = 0;
-
-    for (const e of S.events) {
-      if (!e.fin && e.k <= Date.now() && settleEventNow(e)) {
-        settledEvents++;
-      }
-    }
-
-    persist();
-    toast(settledEvents
-      ? (settledEvents + " event(s) settled; records and radar scores updated.")
-      : "No kicked-off unsettled events to settle right now.");
-    render();
-  },
-
-  settleOne() {
-    if (S.role !== "admin") return toast("Switch role to Admin to settle matches.", true);
-    const evSel = $("#s-ev");
-    if (!evSel || !evSel.value) return toast("Select an unsettled match first.", true);
-    const e = ev(+evSel.value);
-    if (!e || e.fin) return toast("Match is already settled.", true);
-
-    const hs = +$("#s-hs").value;
-    const as = +$("#s-as").value;
-    if (!Number.isFinite(hs) || !Number.isFinite(as) || hs < 0 || as < 0) {
-      return toast("Enter valid non-negative home and away scores.", true);
-    }
-
-    settleEventNow(e, hs, as);
-    persist();
-    toast(`Settled ${evn(e)} (${Math.round(hs)}-${Math.round(as)}).`);
+  async settleOne() {
+    const p_event_id = +$("#s-ev").value;
+    const p_home_score = +$("#s-hs").value;
+    const p_away_score = +$("#s-as").value;
+    const { error } = await sb.rpc("settle_event", { p_event_id, p_home_score, p_away_score });
+    if (error) return toast(error.message, true);
+    toast("Match settled via Supabase RPC.");
+    await syncCloud();
     render();
   }
 };
 
 function render() {
-  if (!S) return;
   $("#role").value = S.role;
   renderNav();
   if (!V[S.view]) S.view = "dash";
@@ -1453,160 +1058,55 @@ function render() {
 }
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-share],[data-dis],[data-sub],[data-rfilt]");
+  const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-share]");
   if (!t) return;
   const d = t.dataset;
-
   if (d.go) {
     S.view = d.go;
-    persist();
     render();
     window.scrollTo(0, 0);
   } else if (d.act && acts[d.act]) {
     await acts[d.act]();
-  } else if (d.rfilt) {
-    S.rFilter = d.rfilt;
-    persist();
-    render();
   } else if (d.buy) {
-    if (S.role !== "buyer") return toast("Switch role to Buyer to purchase picks.", true);
-    const p = S.picks.find(q => q.id == d.buy);
-    if (!p) return;
-    if (S.buys.some(b => b.p === p.id)) return toast("You already unlocked this pick.");
-    if (S.credits < p.price) return toast("Not enough credits. Top up in Wallet first.", true);
-    const tp = S.tips[p.s] || { n: 0, p: 0 };
-    const [sh] = tier(tp);
-    S.credits -= p.price;
-    S.buys.push({
-      id: S.buys.length + 1,
-      p: p.id,
-      amt: p.price,
-      fee: +(p.price * (100 - sh) / 100).toFixed(2),
-      pay: +(p.price * sh / 100).toFixed(2),
-      st: "escrow"
-    });
-    persist();
-    toast("Paid " + p.price + " credits into escrow until settlement.");
+    const { error } = await sb.rpc("unlock_pick", { p_pick_id: +d.buy });
+    if (error) return toast(error.message, true);
+    toast("Pick unlocked via Supabase escrow.");
+    await syncCloud();
     render();
   } else if (d.ver) {
     S.vq = d.ver;
     S.view = "verify";
-    persist();
     render();
-    window.scrollTo(0, 0);
   } else if (d.copy) {
-    try {
-      await navigator.clipboard.writeText(d.copy);
-      toast("Copied ID: " + d.copy);
-    } catch (_) {
-      toast("ID: " + d.copy);
-    }
+    try { await navigator.clipboard.writeText(d.copy); toast("Copied: " + d.copy); } catch (_) { toast(d.copy); }
   } else if (d.share) {
     const r = S.receipts.find(q => q.id === d.share);
     if (!r) return;
-    const summary = shareSummaryText(r);
-    try {
-      await navigator.clipboard.writeText(summary);
-      toast("Copied receipt summary for sharing.");
-    } catch (_) {
-      toast(summary);
-    }
-  } else if (d.dis) {
-    const slot = $("#d-" + CSS.escape(d.dis));
-    if (!slot) return;
-    slot.innerHTML = `
-      <div class="card" style="margin-top:8px;background:var(--s1)">
-        <label for="dr-${esc(d.dis)}">Dispute category</label>
-        <select id="dr-${esc(d.dis)}">
-          <option>Altered odds</option>
-          <option>Unfair void</option>
-          <option>Delayed payout</option>
-          <option>Withheld payout</option>
-        </select>
-        <label for="dx-${esc(d.dis)}">Evidence notes or reference</label>
-        <textarea id="dx-${esc(d.dis)}" rows="2" placeholder="Describe payout delay, void reason, or odds change"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="btn sm" data-sub="${esc(d.dis)}">Submit dispute</button>
-        </div>
-      </div>
-    `;
-  } else if (d.sub) {
-    const r = S.receipts.find(q => q.id === d.sub);
-    if (!r) return;
-    const reasonEl = $("#dr-" + CSS.escape(d.sub));
-    const evEl = $("#dx-" + CSS.escape(d.sub));
-    const ex = evEl ? evEl.value.trim() : "";
-    if (!ex) return toast("Add evidence notes before submitting a dispute.", true);
-    r.dis = { r: reasonEl ? reasonEl.value : "Disputed", x: ex };
-    persist();
-    toast("Dispute logged; Bookmaker Radar score updated.");
-    render();
+    const txt = shareSummaryText(r);
+    try { await navigator.clipboard.writeText(txt); toast("Copied summary."); } catch (_) { toast(txt); }
   }
 });
 
 document.addEventListener("change", e => {
-  const target = e.target;
-  const id = target.id || "";
-  if (id === "m-q") {
-    S.mq = target.value;
-    persist();
-    render();
-    return;
-  }
-  if (id.startsWith("f-")) {
-    const map = { "f-sp": "sp", "f-roi": "roi", "f-min": "min", "f-pr": "pr", "f-own": "own" };
-    S.f[map[id]] = id === "f-own" ? target.checked : target.value;
-    persist();
-    render();
-    return;
-  }
-  if (id === "v-q") {
-    S.vq = target.value;
-    persist();
-    if (S.view === "verify") showVerify();
-    return;
-  }
-  if (id === "tmp") {
-    S.tamper = target.checked;
-    persist();
-    if (S.view === "verify") showVerify();
-    return;
-  }
-  if (id === "v-img" && target.files && target.files[0]) {
-    const ocr = $("#ocr");
-    if (ocr) ocr.textContent = "Reading slip fields (simulated OCR)…";
-    setTimeout(() => {
-      const codeEl = $("#v-code"), oddsEl = $("#v-odds"), stakeEl = $("#v-stake"), ocrEl = $("#ocr");
-      if (codeEl && !codeEl.value.trim()) codeEl.value = "SLIP-" + Math.floor(10000 + Math.random() * 90000);
-      if (oddsEl && !oddsEl.value) oddsEl.value = "2.10";
-      if (stakeEl && !stakeEl.value) stakeEl.value = "300";
-      if (ocrEl) ocrEl.innerHTML = '<span class="pos">Extracted sample code, odds, and stake without changing your bookmaker choice. Review before sealing.</span>';
-    }, 550);
-  }
-});
-
-document.addEventListener("input", e => {
   const id = e.target.id || "";
-  if (id === "m-q") {
-    S.mq = e.target.value;
-    persist();
-    render();
-    const el = $("#m-q");
-    if (el) {
-      el.focus();
-      const len = el.value.length;
-      try { el.setSelectionRange(len, len); } catch (_) {}
-    }
-  }
+  if (id === "m-q") { S.mq = e.target.value; render(); }
+  if (id === "f-sp") { S.f.sp = e.target.value; render(); }
+  if (id === "f-pr") { S.f.pr = e.target.value; render(); }
+  if (id === "v-q") { S.vq = e.target.value; showVerify(); }
+  if (id === "tmp") { S.tamper = e.target.checked; showVerify(); }
 });
 
 $("#role").onchange = e => {
   S.role = e.target.value;
   S.view = "dash";
-  persist();
   toast("Switched to " + S.role.toUpperCase() + " workspace");
   render();
-  window.scrollTo(0, 0);
+};
+
+$("#refresh-cloud").onclick = async () => {
+  await syncCloud();
+  toast("Synced with Supabase.");
+  render();
 };
 
 $("#agb").onclick = () => {
@@ -1619,21 +1119,11 @@ $("#agb").onclick = () => {
   try { localStorage.setItem(AGE_KEY, "1"); } catch (_) {}
 };
 
-$("#reset-demo").onclick = async () => {
-  try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-  S = await makeSeed();
-  persist();
-  toast("Demo data reset to fresh seed.");
-  render();
-};
-
-try {
-  if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove();
-} catch (_) {}
+try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_) {}
 
 (async () => {
-  S = loadSaved() || await makeSeed();
-  persist();
+  render();
+  await syncCloud();
   render();
 })();
 </script>
