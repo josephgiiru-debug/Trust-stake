@@ -29,6 +29,24 @@ body{
   font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   padding-bottom:98px;min-height:100vh;-webkit-tap-highlight-color:transparent
 }
+body[data-role="buyer"]{
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -8%,rgba(34,211,238,.18),transparent 65%),
+    radial-gradient(ellipse 60% 35% at 90% 18%,rgba(163,230,53,.09),transparent 60%),
+    var(--bg);
+}
+body[data-role="seller"]{
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -8%,rgba(167,139,250,.20),transparent 65%),
+    radial-gradient(ellipse 60% 35% at 15% 20%,rgba(34,211,238,.12),transparent 60%),
+    var(--bg);
+}
+body[data-role="admin"]{
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -8%,rgba(251,191,36,.16),transparent 65%),
+    radial-gradient(ellipse 60% 35% at 88% 20%,rgba(251,113,133,.12),transparent 60%),
+    var(--bg);
+}
 body::before{
   content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
   background:var(--s1);z-index:20
@@ -55,17 +73,24 @@ header{
   padding:2px 7px;border-radius:99px;background:var(--vi-d);color:var(--vi);
   border:1px solid rgba(167,139,250,.35)
 }
+.role-chip{
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;
+  padding:2px 7px;border-radius:99px;border:1px solid var(--bd)
+}
+.role-chip.buyer{background:var(--cy-d);color:var(--cy);border-color:rgba(34,211,238,.35)}
+.role-chip.seller{background:var(--vi-d);color:var(--vi);border-color:rgba(167,139,250,.4)}
+.role-chip.admin{background:var(--am-d);color:var(--am);border-color:rgba(251,191,36,.4)}
 .hdr-r{display:flex;align-items:center;gap:8px}
 main{max-width:960px;margin:0 auto;padding:14px}
 nav{
   position:fixed;left:0;right:0;bottom:0;
-  background:rgba(15,22,36,.92);backdrop-filter:blur(14px);
+  background:rgba(15,22,36,.94);backdrop-filter:blur(14px);
   border-top:1px solid var(--bd);
   display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
   z-index:15
 }
 nav button{
-  flex:1 0 60px;min-height:48px;background:none;border:0;color:var(--mu);
+  flex:1 0 58px;min-height:48px;background:none;border:0;color:var(--mu);
   font:inherit;font-size:11px;font-weight:700;padding:6px 4px;border-radius:10px;cursor:pointer;
   transition:transform .14s ease,background .15s ease,color .15s ease
 }
@@ -74,6 +99,12 @@ nav button .i{display:block;font-size:18px;line-height:1.1;margin-bottom:2px}
 nav button.on{
   color:#051018;background:linear-gradient(135deg,var(--cy),var(--li));
   box-shadow:0 4px 16px rgba(34,211,238,.28)
+}
+body[data-role="seller"] nav button.on{
+  color:#0b0714;background:linear-gradient(135deg,var(--vi),var(--cy));
+}
+body[data-role="admin"] nav button.on{
+  color:#171003;background:linear-gradient(135deg,var(--am),var(--rd));
 }
 h1{font-size:23px;margin:6px 0 10px;letter-spacing:-.5px;line-height:1.18;font-weight:900}
 h2{font-size:16px;margin:0 0 8px;line-height:1.3;font-weight:800;letter-spacing:-.2px}
@@ -90,13 +121,27 @@ h3{font-size:14px;margin:10px 0 6px;font-weight:700}
     linear-gradient(145deg,#112238 0%,var(--s1) 68%);
   position:relative;overflow:hidden
 }
+.hero.seller{
+  border-color:rgba(167,139,250,.48);
+  background:
+    radial-gradient(circle at 86% 18%,rgba(167,139,250,.22),transparent 45%),
+    radial-gradient(circle at 12% 85%,rgba(34,211,238,.14),transparent 50%),
+    linear-gradient(145deg,#191638 0%,var(--s1) 68%);
+}
+.hero.admin{
+  border-color:rgba(251,191,36,.45);
+  background:
+    radial-gradient(circle at 86% 18%,rgba(251,191,36,.18),transparent 45%),
+    radial-gradient(circle at 12% 85%,rgba(251,113,133,.15),transparent 50%),
+    linear-gradient(145deg,#2a1d10 0%,var(--s1) 68%);
+}
 .g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
 .stat{background:linear-gradient(180deg,var(--s2),var(--s1));border-radius:14px}
 .stat b{display:block;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.4px}
 .stat span,.mu{color:var(--mu);font-size:13px}
 .sm{font-size:12px}
 .num{font-variant-numeric:tabular-nums}
-.pos{color:var(--li)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}.info-tx{color:var(--cy)}
+.pos{color:var(--li)}.neg{color:var(--rd)}.warn-tx{color:var(--am)}.info-tx{color:var(--cy)}.vi-tx{color:var(--vi)}
 .pill{
   display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;
   padding:3px 9px;border-radius:99px;background:var(--s2);border:1px solid var(--bd);
@@ -186,7 +231,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--cy);list-style:none}
 details summary::-webkit-details-marker{display:none}
 </style>
 </head>
-<body>
+<body data-role="seller">
 <div id="gate">
   <div class="card hero">
     <div class="brand" style="margin-bottom:8px">
@@ -206,7 +251,9 @@ details summary::-webkit-details-marker{display:none}
 
 <header>
   <div class="brand">
-    <span class="brand-mark">SV</span>Slip<b>Vault</b> <span class="sub-badge">Stage 3</span>
+    <span class="brand-mark">SV</span>Slip<b>Vault</b>
+    <span class="sub-badge">Stage 4</span>
+    <span id="role-badge" class="role-chip seller">Seller</span>
   </div>
   <div class="hdr-r">
     <select id="role" style="width:auto;min-height:36px;padding:4px 9px;font-size:13px;border-radius:9px" aria-label="Active Role">
@@ -224,15 +271,15 @@ details summary::-webkit-details-marker{display:none}
     <span>18+ only · Non-custodial receipt vault &amp; tipster arena · Picks are analysis, not guaranteed wins.</span>
     <button class="btn sm alt" id="reset-demo">Reset demo data</button>
   </div>
-  <div style="margin-top:6px">SlipVault Stage 3: bold stadium-neon UI, append-only ledger integrity rules, backend API &amp; SQL blueprint, and full Stage 2 workflows.</div>
+  <div style="margin-top:6px">SlipVault Stage 4: dedicated Buyer, Seller, and Admin workspaces, dynamic navigation tabs, and full SHA-256 ledger workflows.</div>
 </footer>
 
 <nav id="nav" aria-label="Primary navigation"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "slipvault_stage3_v1";
-const LEGACY_KEYS = ["truststake_stage2_v1", "truststake_v1"];
+const STORAGE_KEY = "slipvault_stage4_v1";
+const LEGACY_KEYS = ["slipvault_stage3_v1", "truststake_stage2_v1", "truststake_v1"];
 const AGE_KEY = "sv-age";
 const H = 36e5, M = 6e4;
 const $ = s => document.querySelector(s);
@@ -425,6 +472,50 @@ async function makeSeed() {
   return state;
 }
 
+const ROLE_NAV = {
+  buyer: [
+    ["dash", "Home", "▦"],
+    ["marketplace", "Arena", "⚡"],
+    ["vault", "Vault", "🔒"],
+    ["bookmakers", "Radar", "★"],
+    ["verify", "Verify", "✓"],
+    ["wallet", "Wallet", "◈"]
+  ],
+  seller: [
+    ["dash", "Studio", "✦"],
+    ["mypicks", "My Picks", "✎"],
+    ["vault", "Vault", "🔒"],
+    ["bookmakers", "Radar", "★"],
+    ["verify", "Verify", "✓"],
+    ["earnings", "Earnings", "◈"]
+  ],
+  admin: [
+    ["dash", "Control", "⌘"],
+    ["settlement", "Settle", "⚖"],
+    ["disputes", "Disputes", "⚑"],
+    ["bookmakers", "Radar", "★"],
+    ["verify", "Audit", "✓"],
+    ["schema", "Schema", "⛁"]
+  ]
+};
+
+function renderNav() {
+  const items = ROLE_NAV[S.role] || ROLE_NAV.buyer;
+  if (!items.some(([k]) => k === S.view)) {
+    S.view = items[0][0];
+  }
+  $("#nav").innerHTML = items.map(([k, l, i]) =>
+    `<button data-go="${k}" class="${S.view === k ? "on" : ""}"><span class="i">${i}</span>${l}</button>`
+  ).join("");
+
+  const badge = $("#role-badge");
+  if (badge) {
+    badge.className = "role-chip " + S.role;
+    badge.textContent = S.role.charAt(0).toUpperCase() + S.role.slice(1);
+  }
+  document.body.setAttribute("data-role", S.role);
+}
+
 function bookStats() {
   return S.books.map(b => {
     const own = S.receipts.filter(r => r.bk === b.n);
@@ -526,39 +617,148 @@ function settleEventNow(e, customHome = null, customAway = null) {
   return true;
 }
 
+function publishPickFormHtml() {
+  const futureRecs = S.receipts.filter(r => {
+    if (r.user !== "you") return false;
+    const re = ev(r.e);
+    return re && re.k > Date.now();
+  });
+  return `
+    <div class="card">
+      <h2>+ Drop a pre-kickoff pick</h2>
+      <div class="f2">
+        <div><label for="p-e">Event</label><select id="p-e">${evOpts(true) || '<option value="">No upcoming events</option>'}</select></div>
+        <div><label for="p-mk">Market</label><select id="p-mk"><option>1X2</option><option>O/U 2.5</option></select></div>
+        <div><label for="p-sel">Selection</label><select id="p-sel"><option>Home</option><option>Draw</option><option>Away</option><option>Over</option><option>Under</option></select></div>
+        <div><label for="p-odds">Odds</label><input id="p-odds" type="number" step="0.01" value="1.90"></div>
+        <div><label for="p-acc">Access</label><select id="p-acc"><option value="free">Free</option><option value="pay">Pay-per-pick</option><option value="sub">Subscription</option></select></div>
+        <div><label for="p-price">Price (credits)</label><input id="p-price" type="number" min="0" value="50"></div>
+      </div>
+      <label for="p-an">Analysis (10+ chars)</label>
+      <textarea id="p-an" rows="3" placeholder="Share matchups, lineups, and edge notes."></textarea>
+      <label for="p-rec">Attach a pre-kickoff vault receipt (optional)</label>
+      <select id="p-rec">
+        <option value="">None</option>
+        ${futureRecs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sel)} (${esc(r.mk)}) @ ${r.odds}</option>`).join("")}
+      </select>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-act="pub">Seal and publish</button>
+      </div>
+      <p class="note">Picks lock with a SHA-256 hash and close 2 minutes before kickoff. Guaranteed-win or fixed-match claims are blocked automatically.</p>
+    </div>
+  `;
+}
+
 const V = {
   dash() {
+    if (S.role === "seller") {
+      const you = S.tips.you;
+      const myPicks = S.picks.filter(p => p.s === "you");
+      const pendingPicks = myPicks.filter(p => p.st === "pending").length;
+      const [pct, tName] = tier(you);
+      const winPct = you.n ? Math.round((you.w / you.n) * 100) : 0;
+      const nextGoal = you.n < 20 ? `${20 - you.n} more settled picks for Verified (80%)` : (you.n < 50 ? `${50 - you.n} more settled picks for Elite (90%)` : "Elite tier unlocked (90%)");
+
+      return `
+        <div class="card hero seller">
+          <div class="pill vi">Seller Studio · ${tName} (${pct}% payout)</div>
+          <h1>Publish verified picks. Build your ledger.</h1>
+          <p class="mu">Every pick you drop is sealed with a pre-kickoff SHA-256 hash so buyers trust your track record without screenshots.</p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" data-go="mypicks">Publish a pick</button>
+            <button class="btn alt" data-go="earnings">View earnings</button>
+            <button class="btn alt" data-go="vault">Attach receipt</button>
+          </div>
+        </div>
+        <div class="g">
+          <div class="card stat"><b class="num vi-tx">${myPicks.length}</b><span>Published picks</span></div>
+          <div class="card stat"><b class="num warn-tx">${pendingPicks}</b><span>Awaiting result</span></div>
+          <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Credits earned</span></div>
+          <div class="card stat"><b class="num info-tx">${pct}%</b><span>Current payout split</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Tipster tier progress</h2>${badges(you)}</div>
+          <div style="margin-top:4px">${stats(you)}</div>
+          <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.min(100, Math.max(6, Math.round((you.n / 50) * 100)))}%"></div></div>
+          <div class="sm mu" style="margin-top:7px">${nextGoal} · Current win rate: <b>${winPct}%</b>.</div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Your latest picks</h2><button class="btn sm alt" data-go="mypicks">Manage all</button></div>
+          ${myPicks.slice(0, 3).map(p => {
+            const e = ev(p.e);
+            const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
+            return `
+              <div class="pick-item">
+                <div class="row">
+                  <b>${esc(evn(e))} · ${esc(p.sel)} (${esc(p.mk)}) @ ${Number(p.odds).toFixed(2)}</b>
+                  <span class="pill ${stCls}">${esc(p.st)}</span>
+                </div>
+                <div class="sm mu">${p.acc === "free" ? "Free" : `${p.price} cr`} · ${esc(p.an.slice(0, 72))}${p.an.length > 72 ? "…" : ""}</div>
+              </div>
+            `;
+          }).join("") || '<div class="mu">You have not published any picks yet. Open <b>My Picks</b> to drop your first pre-kickoff prediction.</div>'}
+        </div>
+      `;
+    }
+
+    if (S.role === "admin") {
+      const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
+      const openEvents = S.events.filter(e => !e.fin);
+      const disputes = S.receipts.filter(r => r.dis);
+      const escrowAmt = S.buys.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0);
+
+      return `
+        <div class="card hero admin">
+          <div class="pill warn">Admin Operations · Oversight Console</div>
+          <h1>Platform Integrity &amp; Settlement Control.</h1>
+          <p class="mu">Monitor kicked-off events awaiting scores, audit flagged bookmaker disputes, and inspect the append-only SHA-256 ledger schema.</p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" data-go="settlement">Run settlement (${unsettledPast.length})</button>
+            <button class="btn alt" data-go="disputes">Review disputes (${disputes.length})</button>
+            <button class="btn alt" data-go="schema">Backend spec</button>
+          </div>
+        </div>
+        <div class="g">
+          <div class="card stat"><b class="num warn-tx">${unsettledPast.length}</b><span>Ready to settle</span></div>
+          <div class="card stat"><b class="num info-tx">${openEvents.length}</b><span>Open fixtures</span></div>
+          <div class="card stat"><b class="num neg">${disputes.length}</b><span>Flagged disputes</span></div>
+          <div class="card stat"><b class="num pos">${escrowAmt}</b><span>Credits in escrow</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><h2>Events queue</h2><button class="btn sm alt" data-go="settlement">Open console</button></div>
+          ${S.events.map(e => `
+            <div class="pick-item row">
+              <span><b>${esc(evn(e))}</b> <span class="sm mu">· ${esc(e.lg)}</span></span>
+              <span class="pill ${e.fin ? "ok" : (e.k <= Date.now() ? "warn" : "info")}">${status(e)}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
     const mine = S.receipts.filter(r => r.user === "you");
     const esc_ = S.buys.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0);
     const nx = S.events.filter(e => e.k > Date.now()).sort((a, b) => a.k - b.k)[0];
     const topTips = Object.values(S.tips).filter(t => t.n).sort((a, b) => roi(b) - roi(a));
-    const you = S.tips.you;
-    const winPct = you.n ? Math.round((you.w / you.n) * 100) : 0;
     return `
       <div class="card hero">
-        <div class="pill ok">Append-Only · Pre-Kickoff SHA-256</div>
+        <div class="pill info">Buyer Workspace · Pre-Kickoff Verified</div>
         <h1>Lock the slip before the first whistle.</h1>
-        <p class="mu">Seal external bet slips in a tamper-evident vault, back tipsters with audited ROI, and spot bookmakers that void or stall payouts.</p>
+        <p class="mu">Browse audited tipsters, unlock verified picks with escrow protection, seal your external bet slips, and check bookmaker trust scores.</p>
         <div class="row" style="margin-top:12px">
-          <button class="btn" data-go="vault">Seal a slip</button>
-          <button class="btn alt" data-go="marketplace">Explore arena</button>
-          <button class="btn alt" data-go="verify">Verify proof</button>
+          <button class="btn" data-go="marketplace">Browse arena</button>
+          <button class="btn alt" data-go="vault">Seal a slip</button>
+          <button class="btn alt" data-go="wallet">Top up credits</button>
         </div>
       </div>
       <div class="g">
-        <div class="card stat"><b class="num info-tx">${mine.length}</b><span>Sealed receipts</span></div>
-        <div class="card stat"><b class="num pos">${S.credits}</b><span>Arena credits</span></div>
-        <div class="card stat"><b class="num warn-tx">${esc_}</b><span>Credits in escrow</span></div>
+        <div class="card stat"><b class="num pos">${S.credits}</b><span>Available credits</span></div>
+        <div class="card stat"><b class="num info-tx">${mine.length}</b><span>Sealed slips</span></div>
+        <div class="card stat"><b class="num warn-tx">${esc_}</b><span>In escrow</span></div>
         <div class="card stat"><b class="num">${nx ? cd(nx.k) : "-"}</b><span>${nx ? esc(evn(nx)) : "No upcoming events"}</span></div>
       </div>
       <div class="card">
-        <div class="row"><h2>Your tipster standing</h2>${badges(you)}</div>
-        <div style="margin-top:4px">${stats(you)}</div>
-        <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:${Math.min(100, Math.max(6, winPct))}%"></div></div>
-        <div class="sm mu" style="margin-top:7px">Payout tiers: Standard (65%) · Verified at 20+ settled picks &amp; ROI &gt; 5% (80%) · Elite at 50+ settled picks &amp; ROI &gt; 12% (90%).</div>
-      </div>
-      <div class="card">
-        <div class="row"><h2>Top tipsters by ROI</h2><span class="pill info">Audited Ledger</span></div>
+        <div class="row"><h2>Top tipsters by ROI</h2><button class="btn sm alt" data-go="marketplace">Open Arena</button></div>
         ${topTips.map(t => {
           const rVal = roi(t);
           const barW = Math.min(100, Math.max(8, Math.round((rVal + 15) * 2.2)));
@@ -592,12 +792,6 @@ const V = {
         if (!hay.includes(q)) return false;
       }
       return true;
-    });
-
-    const futureRecs = S.receipts.filter(r => {
-      if (r.user !== "you") return false;
-      const re = ev(r.e);
-      return re && re.k > Date.now();
     });
 
     const hasFilters = !!(q || f.sp || f.roi !== "" || f.min !== "" || f.pr || f.own);
@@ -641,29 +835,6 @@ const V = {
         </label>
       </div>
 
-      <details class="card"${S.pubOpen ? " open" : ""} id="pub-details">
-        <summary>+ Drop a pre-kickoff pick</summary>
-        <div class="f2">
-          <div><label for="p-e">Event</label><select id="p-e">${evOpts(true) || '<option value="">No upcoming events</option>'}</select></div>
-          <div><label for="p-mk">Market</label><select id="p-mk"><option>1X2</option><option>O/U 2.5</option></select></div>
-          <div><label for="p-sel">Selection</label><select id="p-sel"><option>Home</option><option>Draw</option><option>Away</option><option>Over</option><option>Under</option></select></div>
-          <div><label for="p-odds">Odds</label><input id="p-odds" type="number" step="0.01" value="1.90"></div>
-          <div><label for="p-acc">Access</label><select id="p-acc"><option value="free">Free</option><option value="pay">Pay-per-pick</option><option value="sub">Subscription</option></select></div>
-          <div><label for="p-price">Price (credits)</label><input id="p-price" type="number" min="0" value="50"></div>
-        </div>
-        <label for="p-an">Analysis (10+ chars)</label>
-        <textarea id="p-an" rows="3" placeholder="Share matchups, lineups, and edge notes."></textarea>
-        <label for="p-rec">Attach a pre-kickoff vault receipt (optional)</label>
-        <select id="p-rec">
-          <option value="">None</option>
-          ${futureRecs.map(r => `<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.sel)} (${esc(r.mk)}) @ ${r.odds}</option>`).join("")}
-        </select>
-        <div class="row" style="margin-top:12px">
-          <button class="btn" data-act="pub">Seal and publish</button>
-        </div>
-        <p class="note">Picks lock with a SHA-256 hash and close 2 minutes before kickoff. Guaranteed-win or fixed-match claims are blocked automatically.</p>
-      </details>
-
       ${ps.map(p => {
         const t = S.tips[p.s] || { id: p.s, name: p.s, n: 0, w: 0, p: 0, os: 0, form: "" };
         const e = ev(p.e);
@@ -697,6 +868,76 @@ const V = {
           </div>
         `;
       }).join("") || '<div class="card mu">No picks match your current filters.</div>'}
+    `;
+  },
+
+  mypicks() {
+    const myPicks = S.picks.filter(p => p.s === "you");
+    return `
+      <h1>My Picks &amp; Composer</h1>
+      ${publishPickFormHtml()}
+      <h2>Your sealed picks (${myPicks.length})</h2>
+      ${myPicks.map(p => {
+        const e = ev(p.e);
+        const stCls = p.st === "won" ? "ok" : p.st === "lost" ? "bad" : "info";
+        return `
+          <div class="card">
+            <div class="row">
+              <b>${esc(evn(e))} · ${esc(p.sel)} (${esc(p.mk)}) @ ${Number(p.odds).toFixed(2)}</b>
+              <span>
+                ${p.staked ? '<span class="pill ok">Staked own money</span>' : ""}
+                <span class="pill ${stCls}">${esc(p.st)}</span>
+              </span>
+            </div>
+            <div class="mu" style="margin-top:4px">${esc(e ? e.lg : "")} · ${e ? status(e) : ""} · ${p.acc === "free" ? "Free" : `${p.price} cr (${p.acc})`}</div>
+            <p style="margin:6px 0">${esc(p.an)}</p>
+            <div class="hash">SHA-256 ${p.hash}</div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm alt" data-ver="pick-${p.id}">Open in verifier</button>
+            </div>
+          </div>
+        `;
+      }).join("") || '<div class="card mu">No picks published yet. Use the form above to lock your first prediction.</div>'}
+    `;
+  },
+
+  earnings() {
+    const you = S.tips.you;
+    const [pct, tName] = tier(you);
+    const myPickIds = new Set(S.picks.filter(p => p.s === "you").map(p => p.id));
+    const sales = S.buys.filter(b => myPickIds.has(b.p));
+    return `
+      <h1>Seller Earnings</h1>
+      <div class="g">
+        <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Total credits earned</span></div>
+        <div class="card stat"><b class="num vi-tx">${pct}%</b><span>${tName} revenue split</span></div>
+        <div class="card stat"><b class="num info-tx">${sales.length}</b><span>Pick sales</span></div>
+      </div>
+      <div class="card">
+        <h2>Payout tiers</h2>
+        <p class="mu" style="margin:0">
+          <b>Standard:</b> 65% seller / 35% platform<br>
+          <b>Verified (20+ settled picks &amp; ROI &gt; 5%):</b> 80% / 20%<br>
+          <b>Elite (50+ settled picks &amp; ROI &gt; 12%):</b> 90% / 10%
+        </p>
+      </div>
+      <div class="card tbl">
+        <h2>Sales &amp; escrow ledger</h2>
+        <table>
+          <thead><tr><th>Pick</th><th>Gross</th><th>Platform fee</th><th>Your payout</th><th>Status</th></tr></thead>
+          <tbody>
+            ${sales.map(b => `
+              <tr>
+                <td>#${b.p}</td>
+                <td class="num">${b.amt}</td>
+                <td class="num">${Number(b.fee).toFixed(1)}</td>
+                <td class="num">${Number(b.pay).toFixed(1)}</td>
+                <td><span class="pill ${b.st === "released" ? "ok" : "warn"}">${esc(b.st)}</span></td>
+              </tr>
+            `).join("") || '<tr><td colspan="5" class="mu">No sales on your published picks yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
     `;
   },
 
@@ -819,7 +1060,7 @@ const V = {
       : null;
 
     return `
-      <h1>Proof Verifier</h1>
+      <h1>${S.role === "admin" ? "Audit & Proof Verifier" : "Proof Verifier"}</h1>
       <div class="card">
         <label for="v-q">Receipt ID, pick ID, or SHA-256 hash prefix (6+ chars)</label>
         <div class="row">
@@ -843,15 +1084,12 @@ const V = {
 
   wallet() {
     const mine = S.buys;
-    const myTips = S.picks.filter(p => p.s === "you");
-    const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
-    const futureEvents = S.events.filter(e => !e.fin && e.k > Date.now());
     return `
-      <h1>Wallet &amp; Stage 3 Ledger</h1>
+      <h1>Buyer Wallet</h1>
       <div class="g">
-        <div class="card stat"><b class="num info-tx">${S.credits}</b><span>Credits (analytics only)</span></div>
-        <div class="card stat"><b class="num pos">${S.earn.toFixed(1)}</b><span>Seller earnings</span></div>
-        <div class="card stat"><b class="num vi">${myTips.length}</b><span>Your published picks</span></div>
+        <div class="card stat"><b class="num info-tx">${S.credits}</b><span>Credits available</span></div>
+        <div class="card stat"><b class="num warn-tx">${mine.filter(b => b.st === "escrow").reduce((a, b) => a + b.amt, 0)}</b><span>In escrow</span></div>
+        <div class="card stat"><b class="num pos">${mine.length}</b><span>Unlocked picks</span></div>
       </div>
 
       <div class="card">
@@ -877,46 +1115,10 @@ const V = {
         <p class="note">Credits unlock picks and analytical tools only; they cannot be wagered or cashed out as betting stakes.</p>
       </div>
 
-      <div class="card">
-        <h2>Seller revenue tiers</h2>
-        <p class="mu" style="margin:0">Elite (50+ settled picks &amp; ROI &gt; 12%): <b>90% seller / 10% platform</b> · Verified (20+ settled picks &amp; ROI &gt; 5%): <b>80% / 20%</b> · Standard: <b>65% / 35%</b>.</p>
-      </div>
-
-      <div class="card">
-        <h2>Settlement &amp; match results</h2>
-        <p class="mu">Kicked-off unsettled matches ready for batch settlement: <b>${unsettledPast.length}</b>. You can also test-settle any open fixture with custom scores as <b>Admin</b>.</p>
-        <button class="btn" data-act="settle">Settle kicked-off matches (${unsettledPast.length})</button>
-
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
-          <h3>Admin custom score settlement</h3>
-          <div class="f2">
-            <div>
-              <label for="s-ev">Select unsettled match</label>
-              <select id="s-ev">
-                ${[...unsettledPast, ...futureEvents].map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`).join("") || '<option value="">All matches settled</option>'}
-              </select>
-            </div>
-            <div>
-              <label for="s-hs">Home score</label>
-              <input id="s-hs" type="number" min="0" value="2">
-            </div>
-            <div>
-              <label for="s-as">Away score</label>
-              <input id="s-as" type="number" min="0" value="1">
-            </div>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button class="btn sm alt" data-act="settleOne">Settle selected match with score</button>
-          </div>
-        </div>
-      </div>
-
       <div class="card tbl">
-        <h2>Pick purchases &amp; escrow</h2>
+        <h2>Your unlocked picks &amp; escrow</h2>
         <table>
-          <thead>
-            <tr><th>Pick</th><th>Paid</th><th>Fee</th><th>Seller</th><th>Status</th></tr>
-          </thead>
+          <thead><tr><th>Pick</th><th>Paid</th><th>Fee</th><th>Seller</th><th>Status</th></tr></thead>
           <tbody>
             ${mine.map(b => `
               <tr>
@@ -930,10 +1132,74 @@ const V = {
           </tbody>
         </table>
       </div>
+    `;
+  },
 
+  settlement() {
+    const unsettledPast = S.events.filter(e => !e.fin && e.k <= Date.now());
+    const futureEvents = S.events.filter(e => !e.fin && e.k > Date.now());
+    return `
+      <h1>Admin Settlement Console</h1>
       <div class="card">
-        <div class="row"><h2>Stage 3 Production Schema &amp; API Spec</h2><span class="pill vi">Backend Ready</span></div>
-        <p class="mu">When moving from single-file browser storage to a live backend (e.g. Supabase + Edge Functions), enforce pre-kickoff timestamps and append-only hashes server-side.</p>
+        <h2>Batch settle kicked-off events</h2>
+        <p class="mu">Kicked-off unsettled matches ready for batch settlement: <b>${unsettledPast.length}</b>.</p>
+        <button class="btn" data-act="settle">Settle kicked-off matches (${unsettledPast.length})</button>
+      </div>
+      <div class="card">
+        <h2>Custom score settlement</h2>
+        <div class="f2">
+          <div>
+            <label for="s-ev">Select unsettled match</label>
+            <select id="s-ev">
+              ${[...unsettledPast, ...futureEvents].map(e => `<option value="${e.id}">${esc(evn(e))} (${status(e)})</option>`).join("") || '<option value="">All matches settled</option>'}
+            </select>
+          </div>
+          <div>
+            <label for="s-hs">Home score</label>
+            <input id="s-hs" type="number" min="0" value="2">
+          </div>
+          <div>
+            <label for="s-as">Away score</label>
+            <input id="s-as" type="number" min="0" value="1">
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" data-act="settleOne">Settle selected match with score</button>
+        </div>
+      </div>
+    `;
+  },
+
+  disputes() {
+    const list = S.receipts.filter(r => r.dis);
+    return `
+      <h1>Flagged Disputes (${list.length})</h1>
+      ${list.map(r => {
+        const e = ev(r.e);
+        return `
+          <div class="card">
+            <div class="row">
+              <b>${esc(r.id)} · ${esc(r.bk)}</b>
+              <span class="pill warn">${esc(r.dis.r)}</span>
+            </div>
+            <div class="mu" style="margin-top:4px">${esc(evn(e))} · ${esc(r.sel)} (${esc(r.mk)}) @ ${Number(r.odds).toFixed(2)} · Stake ${esc(r.stake)} ${esc(r.cur)}</div>
+            <p style="margin:8px 0">${esc(r.dis.x)}</p>
+            <div class="hash">SHA-256 ${r.hash}</div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm alt" data-ver="${esc(r.id)}">Audit hash</button>
+            </div>
+          </div>
+        `;
+      }).join("") || '<div class="card mu">No disputes are currently flagged.</div>'}
+    `;
+  },
+
+  schema() {
+    return `
+      <h1>Backend Schema &amp; API Spec</h1>
+      <div class="card">
+        <div class="row"><h2>Production Blueprint</h2><span class="pill vi">Supabase Ready</span></div>
+        <p class="mu">Enforce pre-kickoff timestamps, role-based access (RLS), and append-only SHA-256 hashes server-side when connecting a live database.</p>
         <div class="schema-box">-- PostgreSQL / Supabase Core Tables
 events(id, sport, league, home_team, away_team, kickoff_at, is_final, home_score, away_score)
 receipts(id, user_id, bookmaker, booking_code, event_id, market, selection, odds, stake, currency, locked_at, sha256_hash)
@@ -1026,17 +1292,6 @@ async function showVerify() {
   `;
 }
 
-const NAV = [
-  ["dash", "Home", "▦"],
-  ["marketplace", "Arena", "⚡"],
-  ["vault", "Vault", "🔒"],
-  ["bookmakers", "Radar", "★"],
-  ["verify", "Verify", "✓"],
-  ["wallet", "Ledger", "◈"]
-];
-
-$("#nav").innerHTML = NAV.map(([k, l, i]) => `<button data-go="${k}"><span class="i">${i}</span>${l}</button>`).join("");
-
 const BAN = /(100\s*%\s*(sure|win|safe)|guarantee[d]?\s*(win|profit|return)|fixed\s*match|sure\s*win|can'?t\s*lose|risk[- ]?free)/i;
 
 const acts = {
@@ -1086,7 +1341,6 @@ const acts = {
       hash: await mkHash(o),
       st: "pending"
     });
-    S.pubOpen = false;
     persist();
     toast("Pick sealed with hash " + S.picks[0].hash.slice(0, 10) + "…");
     render();
@@ -1190,10 +1444,11 @@ const acts = {
 };
 
 function render() {
-  if (!S || !V[S.view]) return;
+  if (!S) return;
   $("#role").value = S.role;
+  renderNav();
+  if (!V[S.view]) S.view = "dash";
   $("#app").innerHTML = V[S.view]();
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === S.view));
   if (S.view === "verify") showVerify();
 }
 
@@ -1218,7 +1473,7 @@ document.addEventListener("click", async e => {
     const p = S.picks.find(q => q.id == d.buy);
     if (!p) return;
     if (S.buys.some(b => b.p === p.id)) return toast("You already unlocked this pick.");
-    if (S.credits < p.price) return toast("Not enough credits. Top up in Ledger first.", true);
+    if (S.credits < p.price) return toast("Not enough credits. Top up in Wallet first.", true);
     const tp = S.tips[p.s] || { n: 0, p: 0 };
     const [sh] = tier(tp);
     S.credits -= p.price;
@@ -1289,13 +1544,6 @@ document.addEventListener("click", async e => {
   }
 });
 
-document.addEventListener("toggle", e => {
-  if (e.target && e.target.id === "pub-details") {
-    S.pubOpen = !!e.target.open;
-    persist();
-  }
-}, true);
-
 document.addEventListener("change", e => {
   const target = e.target;
   const id = target.id || "";
@@ -1354,9 +1602,11 @@ document.addEventListener("input", e => {
 
 $("#role").onchange = e => {
   S.role = e.target.value;
+  S.view = "dash";
   persist();
-  toast("Active role: " + S.role);
+  toast("Switched to " + S.role.toUpperCase() + " workspace");
   render();
+  window.scrollTo(0, 0);
 };
 
 $("#agb").onclick = () => {
