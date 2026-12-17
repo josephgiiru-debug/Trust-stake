@@ -1115,14 +1115,22 @@ $("#refresh-cloud").onclick = async () => {
   render();
 };
 
-$("#agb").onclick = () => {
-  if (!$("#ag").checked) {
-    $("#gate-err").textContent = "Please check the 18+ confirmation box to continue.";
-    return;
-  }
-  $("#gate-err").textContent = "";
-  $("#gate").remove();
-  try { localStorage.setItem(AGE_KEY, "1"); } catch (_) {}
+window.addEventListener("DOMContentLoaded", () => {
+  const gateBtn = document.querySelector("#agb");
+  if (!gateBtn) return;
+  gateBtn.onclick = () => {
+    const checked = document.querySelector("#ag")?.checked;
+    const errEl = document.querySelector("#gate-err");
+    if (!checked) {
+      if (errEl) errEl.textContent = "Please check the 18+ confirmation box to continue.";
+      return;
+    }
+    if (errEl) errEl.textContent = "";
+    document.querySelector("#gate")?.remove();
+    try { localStorage.setItem(AGE_AGE_KEY, "1"); } catch (_) {}
+  };
+});
+
 };
 
 try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_) {}
