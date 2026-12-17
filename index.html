@@ -1158,7 +1158,7 @@ try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_
   });
   window.addEventListener("error", function (ev) {
   var el = document.getElementById("conn-status");
-  if (el) el.textContent = "Error: " + (ev.message || "Script failed");
+  if (el) el.textContent = "Error: " + (ev.message || "Script failed")+ " (line " + ev.lineno + ")"
 });
 window.addEventListener("unhandledrejection", function (ev) {
   var el = document.getElementById("conn-status");
