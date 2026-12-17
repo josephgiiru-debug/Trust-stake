@@ -1131,7 +1131,6 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 });
 
-};
 
 try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_) {}
 
@@ -1157,6 +1156,16 @@ try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_
       try { localStorage.setItem("sv-age", "1"); } catch (_) {}
     });
   });
+  window.addEventListener("error", function (ev) {
+  var el = document.getElementById("conn-status");
+  if (el) el.textContent = "Error: " + (ev.message || "Script failed");
+});
+window.addEventListener("unhandledrejection", function (ev) {
+  var el = document.getElementById("conn-status");
+  var reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || "Promise rejected");
+  if (el) el.textContent = "Async error: " + reason;
+});
+
 </script>
 
 </body>
