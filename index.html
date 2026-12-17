@@ -1109,10 +1109,14 @@ $("#role").onchange = e => {
 };
 
 $("#refresh-cloud").onclick = async () => {
+  $("#conn-status").textContent = "Syncing...";
   await syncCloud();
-  toast("Synced with Supabase.");
+  if ($("#conn-status").textContent.startsWith("Connected")) {
+    toast("Synced with Supabase.");
+  }
   render();
 };
+
 
 window.addEventListener("DOMContentLoaded", () => {
   const gateBtn = document.querySelector("#agb");
