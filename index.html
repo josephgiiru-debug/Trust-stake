@@ -1109,13 +1109,19 @@ $("#role").onchange = e => {
 };
 
 $("#refresh-cloud").onclick = async () => {
-  $("#conn-status").textContent = "Syncing...";
-  await syncCloud();
-  if ($("#conn-status").textContent.startsWith("Connected")) {
-    toast("Synced with Supabase.");
+  $("#conn-status").textContent = "Testing connection...";
+  try {
+    const res = await fetch(SUPABASE_URL + "/auth/v1/health", {
+      headers: { apikey: SUPABASE_KEY }
+    });
+    const txt = await res.text();
+    $("#conn-status").textContent = "Probe HTTP " + res.status + " | " + txt.slice(0, 60);
+  } catch (e) {
+    $("#conn-status").textContent = "Probe blocked: " + (e.message || e);
   }
   render();
 };
+
 
 
 window.addEventListener("DOMContentLoaded", () => {
