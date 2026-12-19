@@ -1111,9 +1111,8 @@ $("#role").onchange = e => {
 $("#refresh-cloud").onclick = async () => {
   $("#conn-status").textContent = "Testing connection...";
   try {
-    const res = await fetch(SUPABASE_URL + "/auth/v1/health", {
-      headers: { apikey: SUPABASE_KEY }
-    });
+   const res = await fetch(SUPABASE_URL + "/auth/v1/health?apikey=" + encodeURIComponent(SUPABASE_KEY));
+ 
     const txt = await res.text();
     $("#conn-status").textContent = "Probe HTTP " + res.status + " | " + txt.slice(0, 60);
   } catch (e) {
