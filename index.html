@@ -1116,7 +1116,8 @@ $("#refresh-cloud").onclick = async () => {
     const txt = await res.text();
     $("#conn-status").textContent = "Probe HTTP " + res.status + " | " + txt.slice(0, 60);
   } catch (e) {
-    $("#conn-status").textContent = "Probe blocked: " + (e.message || e);
+        $("#conn-status").textContent = "Probe " + (e.name || "Err") + ": " + (e.message || e);
+
   }
   render();
 };
