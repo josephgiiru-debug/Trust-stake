@@ -975,20 +975,29 @@ const acts = {
     const price_credits = access_tier === "free" ? 0 : Math.max(0, +$("#p-price").value || 0);
     const analysis = $("#p-an").value.trim();
 
-    const payload = {
+       const payload = {
       seller_id: S.userId,
-      event_id,
+      event_id: Number(event_id),
       market,
       selection,
-      odds,
+      odds: Number(odds),
       units: 1,
       access_tier,
-      price_credits,
-      analysis,
+      price_credits: Number(price_credits),
+      analysis: analysis ?? "",
       staked_own_money: !!$("#p-rec").value
     };
-    payload.sha256_hash = await mkHash(payload);
-
+    payload.sha256_hash = await mkHash({
+      seller_id: payload.seller_id,
+      event_id: payload.event_id,
+      market: payload.market,
+      selection: payload.selection,
+      odds: payload.odds,
+      units: payload.units,
+      access_tier: payload.access_tier,
+      price_credits: payload.price_credits,
+      analysis: payload.analysis
+    });
     const { error } = await sb.from("picks").insert([payload]);
     if (error) return toast(error.message, true);
     toast("Pick sealed in Supabase.");
