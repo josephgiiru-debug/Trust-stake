@@ -1119,7 +1119,8 @@ $("#role").onchange = e => {
     const txt = await res.text();
     $("#conn-status").textContent = "HTTP " + res.status + " | " + txt.slice(0, 60);
   } catch (e) {
-    $("#conn-status").textContent = "Probe " + (e.name || "Err") + ": " + (e.message || e);
+        const host = String(SUPABASE_URL || "").replace(/^https?:\/\//, "").split("/")[0];
+    $("#conn-status").textContent = "Probe " + (e.name || "Err") + " [" + host + " k=" + String(SUPABASE_KEY || "").length + "]: " + (e.message || e);
   }
   render();
 };
