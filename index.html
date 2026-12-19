@@ -1116,7 +1116,7 @@ $("#role").onchange = e => {
           apikey: SUPABASE_KEY,
           Authorization: "Bearer " + SUPABASE_KEY,
         },
-      }
+      });
       const txt = await res.text();
       $("#conn-status").textContent = "HTTP " + res.status + " | " + txt.slice(0, 60);
     } catch (e) {
