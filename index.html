@@ -1150,7 +1150,12 @@ try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_
   await syncCloud();
   render();
 })();
-</script><script>
+  
+</script>
+
+<script>
+  // Keep only extra/non-duplicate helpers here
+
   window.addEventListener("DOMContentLoaded", function () {
     var btn = document.getElementById("agb");
     if (!btn) return;
