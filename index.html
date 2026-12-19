@@ -1109,21 +1109,22 @@ $("#role").onchange = e => {
 
 
   $("#refresh-cloud").onclick = async () => {
-    $("#conn-status").textContent = "Testing connection...";
-    try {
-      const res = await fetch(SUPABASE_URL + "/rest/v1/", {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
-        },
-      });
-      const txt = await res.text();
-      $("#conn-status").textContent = "HTTP " + res.status + " | " + txt.slice(0, 60);
-    } catch (e) {
-      $("#conn-status").textContent = "Probe " + (e.name || "Err") + ": " + (e.message || e);
-    }
-    render();
-  };
+  $("#conn-status").textContent = "Testing connection...";
+  try {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/", {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+      },
+    });
+    const txt = await res.text();
+    $("#conn-status").textContent = "HTTP " + res.status + " | " + txt.slice(0, 60);
+  } catch (e) {
+    $("#conn-status").textContent = "Probe " + (e.name || "Err") + ": " + (e.message || e);
+  }
+  render();
+};
+
 
 
 window.addEventListener("DOMContentLoaded", () => {
