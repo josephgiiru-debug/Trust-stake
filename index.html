@@ -1111,7 +1111,8 @@ $("#role").onchange = e => {
 $("#refresh-cloud").onclick = async () => {
   $("#conn-status").textContent = "Testing connection...";
   try {
- const res = await fetch(SUPABASE_URL + "/rest/v1/", { mode: "no-cors" });
+const res = await fetch("https://tvkkgenvqggtboowueum.supabase.co/rest/v1/", { mode: "no-cors" });
+ 
 
   
  
