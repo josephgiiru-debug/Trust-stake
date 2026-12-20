@@ -354,6 +354,19 @@ const receiptState = r => {
 async function mkHash(o) {
   return sha(JSON.stringify(o));
 }
+function pickHashObj(p) {
+  return {
+    seller_id: p.seller_id,
+    event_id: Number(p.event_id),
+    market: String(p.market ?? ""),
+    selection: String(p.selection ?? ""),
+    odds: Number(p.odds),
+    units: Number(p.units ?? 1),
+    access_tier: String(p.access_tier ?? ""),
+    price_credits: Number(p.price_credits ?? 0),
+    analysis: String(p.analysis ?? "")
+  };
+}
 
 async function ensureAuth() {
   try {
@@ -973,17 +986,8 @@ async function showVerify() {
       stake: Number(r.stake ?? 0),
       currency: r.currency
     }
-  : {
-      seller_id: p.seller_id,
-      event_id: Number(p.event_id),
-      market: p.market,
-      selection: p.selection,
-      odds: Number(p.odds),
-      units: Number(p.units ?? 1),
-      access_tier: p.access_tier,
-      price_credits: Number(p.price_credits ?? 0),
-      analysis: p.analysis ?? ""
-    };
+  : pickHashObj(p);
+  
 if (S.tamper) base.odds = +(Number(base.odds) + 0.5).toFixed(2);
 const recomputed = await mkHash(base);
 const ok = recomputed === o.sha256_hash;
@@ -1020,17 +1024,8 @@ const acts = {
       analysis: analysis ?? "",
       staked_own_money: !!$("#p-rec").value
     };
-    payload.sha256_hash = await mkHash({
-      seller_id: payload.seller_id,
-      event_id: payload.event_id,
-      market: payload.market,
-      selection: payload.selection,
-      odds: payload.odds,
-      units: payload.units,
-      access_tier: payload.access_tier,
-      price_credits: payload.price_credits,
-      analysis: payload.analysis
-    });
+    payload.sha256_hash = await mkHash(pickHashObj(payload));
+ 
     const { error } = await sb.from("picks").insert([payload]);
     if (error) return toast(error.message, true);
     toast("Pick sealed in Supabase.");
