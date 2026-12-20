@@ -958,13 +958,35 @@ async function showVerify() {
   }
 
 
-  const base = r
-    ? { id: r.id, user_id: r.user_id, bookmaker: r.bookmaker, booking_code: r.booking_code, event_id: r.event_id, market: r.market, selection: r.selection, odds: r.odds, stake: r.stake, currency: r.currency }
-    : { seller_id: p.seller_id, event_id: p.event_id, market: p.market, selection: p.selection, odds: p.odds, units: p.units, access_tier: p.access_tier, price_credits: p.price_credits, analysis: p.analysis };
-
-  if (S.tamper) base.odds = +(Number(base.odds) + 0.5).toFixed(2);
-  const recomputed = await mkHash(base);
-  const ok = recomputed === o.sha256_hash;
+ const base = r
+  ? {
+      id: r.id,
+      user_id: r.user_id,
+      bookmaker: r.bookmaker,
+      booking_code: r.booking_code,
+      event_id: Number(r.event_id),
+      market: r.market,
+      selection: r.selection,
+      odds: Number(r.odds),
+      units: Number(r.units ?? 1),
+      stake: Number(r.stake ?? 0),
+      currency: r.currency
+    }
+  : {
+      seller_id: p.seller_id,
+      event_id: Number(p.event_id),
+      market: p.market,
+      selection: p.selection,
+      odds: Number(p.odds),
+      units: Number(p.units ?? 1),
+      access_tier: p.access_tier,
+      price_credits: Number(p.price_credits ?? 0),
+      analysis: p.analysis ?? ""
+    };
+if (S.tamper) base.odds = +(Number(base.odds) + 0.5).toFixed(2);
+const recomputed = await mkHash(base);
+const ok = recomputed === o.sha256_hash;
+ 
 
   box.innerHTML = `
     <div class="card" style="border-color:${ok ? "var(--li)" : "var(--rd)"}">
