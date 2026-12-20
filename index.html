@@ -937,14 +937,26 @@ function certCard(r, full) {
 }
 
 async function showVerify() {
+  const box = $("#vres");
+  if (!box) return;
+
   const q = (S.vq || "").trim();
   const ql = q.toLowerCase();
-  if (ql.length < 6) return;
+
+  if (ql.length < 6) {
+    box.innerHTML = `<div class="card"><p class="mu">Enter at least 6 characters (a receipt ID, <code>pick-&lt;id&gt;</code>, or a SHA-256 hash prefix).</p></div>`;
+    return;
+  }
 
   const r = S.receipts.find(x => x.id.toLowerCase() === ql || x.sha256_hash.startsWith(ql));
   const p = !r ? S.picks.find(x => ("pick-" + x.id) === ql || x.sha256_hash.startsWith(ql)) : null;
   const o = r || p;
-  if (!o) return;
+
+  if (!o) {
+    box.innerHTML = `<div class="card"><p class="mu">No sealed receipt or pick matched that ID or hash prefix. Try <b>Sync cloud</b> first.</p></div>`;
+    return;
+  }
+
 
   const base = r
     ? { id: r.id, user_id: r.user_id, bookmaker: r.bookmaker, booking_code: r.booking_code, event_id: r.event_id, market: r.market, selection: r.selection, odds: r.odds, stake: r.stake, currency: r.currency }
@@ -954,8 +966,6 @@ async function showVerify() {
   const recomputed = await mkHash(base);
   const ok = recomputed === o.sha256_hash;
 
-  const box = $("#vres");
-  if (!box) return;
   box.innerHTML = `
     <div class="card" style="border-color:${ok ? "var(--li)" : "var(--rd)"}">
       <h2 class="${ok ? "pos" : "neg"}">${ok ? "Integrity confirmed (SHA-256 match)" : "Hash mismatch — record modified"}</h2>
