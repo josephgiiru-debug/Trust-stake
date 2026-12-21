@@ -379,6 +379,22 @@ function pickHashObj(p) {
     units: Number(p.units ?? 1)
   };
 }
+async function mkReceiptHash(r) {
+  const s = [
+    String(r.id ?? ""),
+    String(r.user_id ?? ""),
+    String(r.bookmaker ?? ""),
+    String(r.booking_code ?? ""),
+    Number(r.event_id),
+    String(r.market ?? ""),
+    String(r.selection ?? ""),
+    Number(r.odds),
+    Number(r.units ?? 1),
+    Number(r.stake ?? 0),
+    String(r.currency ?? "")
+  ].join("|");
+  return sha(s);
+}
 
 
 async function ensureAuth() {
@@ -1002,7 +1018,7 @@ async function showVerify() {
   : pickHashObj(p);
   
 if (S.tamper) base.odds = +(Number(base.odds) + 0.5).toFixed(2);
-const recomputed = await mkHash(base);
+const recomputed = r ? await mkReceiptHash(base) : await mkHash(base);
 const ok = recomputed === o.sha256_hash;
  
 
@@ -1070,7 +1086,7 @@ const acts = {
       stake,
       currency: "KES"
     };
-    payload.sha256_hash = await mkHash(payload);
+    payload.sha256_hash = await mkReceiptHash(payload);
 
     const { error } = await sb.from("receipts").insert([payload]);
     if (error) return toast(error.message, true);
