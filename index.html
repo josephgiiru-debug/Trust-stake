@@ -352,8 +352,20 @@ const receiptState = r => {
 };
 
 async function mkHash(o) {
-  return sha(JSON.stringify(o));
+  const s = [
+    o.access_tier,
+    o.analysis,
+    o.event_id,
+    o.market,
+    o.odds,
+    o.price_credits,
+    o.selection,
+    o.seller_id,
+    o.units
+  ].join("|");
+  return sha(s);
 }
+
 function pickHashObj(p) {
   return {
     access_tier: String(p.access_tier ?? ""),
