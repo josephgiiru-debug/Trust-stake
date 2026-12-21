@@ -431,10 +431,12 @@ async function syncCloud() {
     sb.from("pick_purchases").select("*").order("id", { ascending: false })
   ]);
 
-  if (evRes.error || profRes.error || bookRes.error || pickRes.error) {
-    const errMsg = (evRes.error || profRes.error || bookRes.error || pickRes.error).message;
-    $("#conn-status").textContent = "Supabase error: " + errMsg;
-    return;
+  if (evRes.error || profRes.error || bookRes.error || pickRes.error || recRes.error) {
+  const errMsg = (evRes.error || profRes.error || bookRes.error || pickRes.error || recRes.error).message;
+  $("#conn-status").textContent = "Supabase error: " + errMsg;
+  return;
+}
+
   }
 
   S.events = evRes.data || [];
@@ -802,9 +804,10 @@ const V = {
     `;
   },
 
-  vault() {
-    const allMine = S.receipts.filter(r => r.user_id === S.userId);
-    const opts = evOpts(true);
+  vault() {  
+   const myReceipts = S.receipts.filter(r => r.user_id === S.userId);
+const vaultReceipts = myReceipts.length ? myReceipts : S.receipts;
+ const opts = evOpts(true);
     return `
       <h1>Slip Vault</h1>
       <div class="card">
