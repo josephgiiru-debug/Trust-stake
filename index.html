@@ -805,7 +805,17 @@ const V = {
 
   vault() {  
    const myReceipts = S.receipts.filter(r => r.user_id === S.userId);
-const vaultReceipts = myReceipts.length ? myReceipts : S.receipts;
+const vaultReceipts = myReceipts;
+let storageBlocked = false;
+try {
+  const k = "__ts_probe__";
+  localStorage.setItem(k, "1");
+  localStorage.removeItem(k);
+} catch (_) {
+  storageBlocked = true;
+}
+const incognitoNotice = (storageBlocked || myReceipts.length === 0) ? '<div class="card mu" style="margin-bottom:12px;">Receipts for this session aren\'t visible here—if you\'re in incognito/private mode or on a new browser, switch to your normal browser or verify a slip directly by code in <b>Verify</b>.</div>' : "";
+
  const opts = evOpts(true);
     return `
       <h1>Slip Vault</h1>
@@ -845,8 +855,10 @@ const vaultReceipts = myReceipts.length ? myReceipts : S.receipts;
           <button class="btn" data-act="lock" ${opts ? "" : "disabled"}>Seal receipt</button>
         </div>
       </div>
-      <h2>Your sealed receipts (${allMine.length})</h2>
-      ${allMine.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts sealed yet.</div>'}
+     <h2>Your sealed receipts (${vaultReceipts.length})</h2>
+${incognitoNotice}
+${vaultReceipts.map(r => certCard(r, true)).join("") || '<div class="card mu">No receipts sealed yet.</div>'}
+ 
     `;
   },
 
