@@ -356,17 +356,18 @@ async function mkHash(o) {
 }
 function pickHashObj(p) {
   return {
-    seller_id: p.seller_id,
+    access_tier: String(p.access_tier ?? ""),
+    analysis: String(p.analysis ?? ""),
     event_id: Number(p.event_id),
     market: String(p.market ?? ""),
-    selection: String(p.selection ?? ""),
     odds: Number(p.odds),
-    units: Number(p.units ?? 1),
-    access_tier: String(p.access_tier ?? ""),
     price_credits: Number(p.price_credits ?? 0),
-    analysis: String(p.analysis ?? "")
+    selection: String(p.selection ?? ""),
+    seller_id: String(p.seller_id ?? ""),
+    units: Number(p.units ?? 1)
   };
 }
+
 
 async function ensureAuth() {
   try {
