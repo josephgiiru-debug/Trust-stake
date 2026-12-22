@@ -815,7 +815,7 @@ try {
   storageBlocked = true;
 }
 const storageNotice = storageBlocked ? '<div class="card mu" style="margin-bottom:12px;">Browser storage is restricted in this session (common in incognito/private mode). Switch to a normal browser or look up a slip in <b>Verify</b>.</div>' : "";
-const emptyNotice = (!storageBlocked && vaultReceipts.length === 0) ? '<div class="card mu" style="margin-bottom:12px;">No receipts sealed under this session yet.</div>' : "";
+const emptyNotice = ""; 
 
  const opts = evOpts(true);
     return `
