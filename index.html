@@ -248,11 +248,10 @@ footer{
     <span id="role-badge" class="role-chip buyer">Buyer</span>
   </div>
   <div class="hdr-r">
-    <select id="role" style="width:auto;min-height:36px;padding:4px 9px;font-size:13px;border-radius:9px" aria-label="Active Role">
-      <option value="buyer">Buyer</option>
-      <option value="seller">Seller</option>
-      <option value="admin">Admin</option>
-    </select>
+    <select id="role" style="width:auto;min-height:36px;padding:4px 9px;font-size:13px;border-radius:9px;">
+  <option value="buyer">Buyer</option>
+  <option value="seller">Seller</option>
+</select>
   </div>
 </header>
 
@@ -304,6 +303,10 @@ let S = {
   picks: [],
   receipts: []
 };
+  
+const ADMIN_IDS = ["YOUR-SUPABASE-USER-UUID"];
+const isAdmin = () => Boolean(S.userId && ADMIN_IDS.includes(S.userId));
+
 
 async function sha(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
