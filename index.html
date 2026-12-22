@@ -497,6 +497,7 @@ const ROLE_NAV = {
 };
 
 function renderNav() {
+  if (S.role === "admin" && !isAdmin()) S.role = "buyer";
   const items = ROLE_NAV[S.role] || ROLE_NAV.buyer;
   if (!items.some(([k]) => k === S.view)) {
     S.view = items[0][0];
