@@ -1051,7 +1051,11 @@ const ok = recomputed === o.sha256_hash;
   box.innerHTML = `
     <div class="card" style="border-color:${ok ? "var(--li)" : "var(--rd)"}">
       <h2 class="${ok ? "pos" : "neg"}">${ok ? "Integrity confirmed (SHA-256 match)" : "Hash mismatch — record modified"}</h2>
-      <div class="hash">Stored: ${o.sha256_hash}<br>Recomputed: ${recomputed}</div>
+     <details style="margin-top:8px">
+  <summary class="mu" style="cursor:pointer">Show SHA-256 hashes</summary>
+  <div class="hash" style="margin-top:6px">Stored: ${o.sha256_hash}<br>Recomputed: ${recomputed}</div>
+</details>
+ 
 
     </div>
   `;
