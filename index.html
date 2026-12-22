@@ -998,16 +998,27 @@ async function showVerify() {
   const box = $("#vres");
   if (!box) return;
 
-  const q = (S.vq || "").trim();
-  const ql = q.toLowerCase();
+ const q = (S.vq || "").trim().replace(/^['"`]+|['"`]+$/g, "");
+const ql = q.toLowerCase();
+ 
 
   if (ql.length < 6) {
     box.innerHTML = `<div class="card"><p class="mu">Enter at least 6 characters (a receipt ID, <code>pick-&lt;id&gt;</code>, or a SHA-256 hash prefix).</p></div>`;
     return;
   }
+const r = S.receipts.find(x => {
+  const id = String(x.id || "").toLowerCase();
+  const h = String(x.sha256_hash || "").toLowerCase();
+  return id === ql || h === ql || h.startsWith(ql);
+});
+const p = !r ? S.picks.find(x => {
+  const pid = ("pick-" + String(x.id || "")).toLowerCase();
+  const h = String(x.sha256_hash || "").toLowerCase();
+  return pid === ql || h === ql || h.startsWith(ql);
+}) : null;
 
-  const r = S.receipts.find(x => x.id.toLowerCase() === ql || x.sha256_hash.startsWith(ql));
-  const p = !r ? S.picks.find(x => ("pick-" + x.id) === ql || x.sha256_hash.startsWith(ql)) : null;
+  
+  
   const o = r || p;
 
   if (!o) {
