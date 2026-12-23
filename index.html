@@ -774,7 +774,7 @@ const V = {
             <div class="row" style="margin-top:10px">
               <span class="num">${p.access_tier === "free" ? "Free" : `${p.price_credits} credits`}</span>
               ${vis
-                ? `<button class="btn sm alt" data-ver="pick-${p.id}">Inspect proof</button>`
+                ? `<span class="row" style="gap:6px">${p.seller_id === S.userId ? '<span class="pill info">Your pick</span>' : ''}<button class="btn sm alt" data-ver="pick-${p.id}">Inspect proof</button></span>`
                 : `<button class="btn sm" data-buy="${p.id}">Unlock pick (${p.price_credits} cr)</button>`}
             </div>
             <div class="hash" style="margin-top:8px">SHA-256 ${p.sha256_hash}</div>
