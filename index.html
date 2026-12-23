@@ -1379,34 +1379,43 @@ window.addEventListener("unhandledrejection", function (ev) {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const msg = document.getElementById("auth-msg");
+    const btn = document.getElementById("btn-auth-submit");
 
     if (!email || password.length < 6) {
       msg.textContent = "Enter a valid email and a password of at least 6 characters.";
       return;
     }
 
-    if (authMode === "signup") {
-      msg.textContent = "Creating account...";
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) { msg.textContent = error.message; return; }
-      if (data.session) {
-        hideAuthScreen();
-        showOnboardingScreen();
+    btn.disabled = true;
+    try {
+      if (authMode === "signup") {
+        msg.textContent = "Creating account...";
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) { msg.textContent = error.message; return; }
+        if (data?.session) {
+          hideAuthScreen();
+          showOnboardingScreen();
+        } else {
+          msg.textContent = "Account created! Check your inbox/spam to confirm your email, then log in.";
+        }
       } else {
-        msg.textContent = "Account created! Check your inbox/spam to confirm your email, then log in.";
+        msg.textContent = "Logging in...";
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { msg.textContent = error.message; return; }
+        hideAuthScreen();
+        await syncCloud();
+        const myProfile = S.profiles?.[data.user.id];
+        if (!myProfile || !myProfile.display_name || myProfile.display_name === "member") {
+          showOnboardingScreen();
+        }
       }
-    } else {
-      msg.textContent = "Logging in...";
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { msg.textContent = error.message; return; }
-      hideAuthScreen();
-      await syncCloud();
-      const myProfile = S.profiles?.[data.user.id];
-      if (!myProfile || !myProfile.display_name || myProfile.display_name === "member") {
-        showOnboardingScreen();
-      }
+    } catch (err) {
+      msg.textContent = "Error: " + (err?.message || String(err));
+    } finally {
+      btn.disabled = false;
     }
   });
+  
 
   document.getElementById("btn-onb-save").addEventListener("click", async () => {
     const displayName = document.getElementById("onb-name").value.trim();
