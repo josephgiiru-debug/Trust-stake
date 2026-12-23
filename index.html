@@ -419,10 +419,10 @@ async function ensureAuth() {
       S.userId = session.user.id;
       return session.user;
     }
-    const { data, error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
-    S.userId = data.user?.id || null;
-    return data.user;
+    // No active session: stop here and show Sign In / Create Account UI
+    S.userId = null;
+    if (typeof showAuthScreen === "function") showAuthScreen();
+    return null;
   } catch (err) {
     const detail = err?.message || String(err);
     const cause = err?.cause ? " | cause: " + String(err.cause) : "";
@@ -430,6 +430,7 @@ async function ensureAuth() {
     toast(detail, true);
     return null;
   }
+
 }
 
 async function syncCloud() {
