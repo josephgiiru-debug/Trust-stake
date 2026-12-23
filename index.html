@@ -1298,6 +1298,116 @@ window.addEventListener("unhandledrejection", function (ev) {
 });
 
 </script>
+<!-- Auth Screen (Sign In / Create Account) -->
+<div id="auth-screen" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(10,12,18,0.92); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+  <div style="width:100%; max-width:360px; background:#141923; border:1px solid #263042; border-radius:14px; padding:20px; color:#eef2f7; font-family:inherit;">
+    <h2 style="margin:0 0 6px; font-size:20px;">Welcome to TrustStake</h2>
+    <p style="margin:0 0 14px; font-size:13px; color:#9aa6b8;">Sign in or create an account to build a verified track record.</p>
+    <input id="auth-email" type="email" placeholder="Email address" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:10px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
+    <input id="auth-password" type="password" placeholder="Password (min 6 characters)" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:12px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
+    <div style="display:flex; gap:8px;">
+      <button id="btn-signin" type="button" style="flex:1; padding:10px; border:none; border-radius:8px; background:#22c55e; color:#06210f; font-weight:700; cursor:pointer;">Sign In</button>
+      <button id="btn-signup" type="button" style="flex:1; padding:10px; border:1px solid #334155; border-radius:8px; background:#1e293b; color:#f8fafc; font-weight:600; cursor:pointer;">Create Account</button>
+    </div>
+    <p id="auth-msg" style="margin:12px 0 0; font-size:12px; color:#fbbf24; min-height:16px;"></p>
+  </div>
+</div>
+
+<!-- One-Time Onboarding Screen (Display Name + Role) -->
+<div id="onboarding-screen" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(10,12,18,0.92); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
+  <div style="width:100%; max-width:360px; background:#141923; border:1px solid #263042; border-radius:14px; padding:20px; color:#eef2f7; font-family:inherit;">
+    <h2 style="margin:0 0 6px; font-size:20px;">Set up your profile</h2>
+    <p style="margin:0 0 14px; font-size:13px; color:#9aa6b8;">Choose your public name and how you want to participate in the pilot.</p>
+    <input id="onb-name" type="text" placeholder="Display name (e.g. AlexKE)" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:10px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
+    <select id="onb-role" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:12px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;">
+      <option value="buyer">Buyer — unlock and track verified picks</option>
+      <option value="seller">Seller — post picks and build a leaderboard record</option>
+    </select>
+    <button id="btn-onb-save" type="button" style="width:100%; padding:10px; border:none; border-radius:8px; background:#22c55e; color:#06210f; font-weight:700; cursor:pointer;">Continue</button>
+    <p id="onb-msg" style="margin:12px 0 0; font-size:12px; color:#fbbf24; min-height:16px;"></p>
+  </div>
+</div>
+
+<script>
+  function showAuthScreen() {
+    document.getElementById("auth-screen").style.display = "flex";
+  }
+  function hideAuthScreen() {
+    document.getElementById("auth-screen").style.display = "none";
+  }
+  function showOnboardingScreen() {
+    document.getElementById("onboarding-screen").style.display = "flex";
+  }
+  function hideOnboardingScreen() {
+    document.getElementById("onboarding-screen").style.display = "none";
+  }
+
+  document.getElementById("btn-signin").addEventListener("click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const msg = document.getElementById("auth-msg");
+    msg.textContent = "Signing in...";
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      msg.textContent = error.message;
+      return;
+    }
+
+    hideAuthScreen();
+    await syncCloud();
+
+    const myProfile = S.profiles?.[data.user.id];
+    if (!myProfile || !myProfile.display_name || myProfile.display_name === "member") {
+      showOnboardingScreen();
+    }
+  });
+
+  document.getElementById("btn-signup").addEventListener("click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const msg = document.getElementById("auth-msg");
+    msg.textContent = "Creating account...";
+
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) {
+      msg.textContent = error.message;
+      return;
+    }
+
+    if (data.session) {
+      hideAuthScreen();
+      showOnboardingScreen();
+    } else {
+      msg.textContent = "Account created! Check your inbox/spam to confirm your email, then tap Sign In.";
+    }
+  });
+
+  document.getElementById("btn-onb-save").addEventListener("click", async () => {
+    const displayName = document.getElementById("onb-name").value.trim();
+    const role = document.getElementById("onb-role").value;
+    const msg = document.getElementById("onb-msg");
+
+    if (displayName.length < 2) {
+      msg.textContent = "Display name must be at least 2 characters.";
+      return;
+    }
+
+    msg.textContent = "Saving profile...";
+    const { error } = await sb.rpc("set_onboarding_profile", {
+      p_display_name: displayName,
+      p_role: role,
+    });
+
+    if (error) {
+      msg.textContent = error.message;
+      return;
+    }
+
+    hideOnboardingScreen();
+    await syncCloud();
+  });
+</script>
 
 </body>
 </html>
