@@ -752,7 +752,7 @@ const V = {
         const t = tipObj(p.seller_id);
         const e = ev(p.event_id);
         const kicked = e && new Date(e.kickoff_at).getTime() <= Date.now();
-        const vis = p.access_tier === "free" || p.seller_id === S.userId || S.buys.some(b => b.pick_id === p.id);
+        const vis = p.access_tier === "free" || (Boolean(S.userId && p.seller_id) && p.seller_id === S.userId) || S.buys.some(b => b.pick_id === p.id);
         const stCls = p.status === "won" ? "ok" : p.status === "lost" ? "bad" : "info";
         return `
           <div class="card">
