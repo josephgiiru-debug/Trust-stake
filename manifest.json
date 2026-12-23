@@ -1,5 +1,5 @@
 {
-  "name": "TrustStake — Verified Sports Picks",
+  "name": "TrustStake - Verified Sports Picks",
   "short_name": "TrustStake",
   "description": "Verify every tipster's pick with SHA-256 proof before you trust.",
   "start_url": "/",
@@ -9,15 +9,15 @@
   "theme_color": "#0b1220",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23080c14'/%3E%3Cpath d='M96 28l54 24v46c0 38-23 63-54 76-31-13-54-38-54-76V52l54-24z' fill='none' stroke='%2322d3ee' stroke-width='8'/%3E%3Ctext x='96' y='114' text-anchor='middle' fill='%23a3e635' font-family='system-ui,sans-serif' font-size='54' font-weight='800'%3ETS%3C/text%3E%3C/svg%3E",
+      "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23080c14'/%3E%3Cpath d='M256 74l144 64v122c0 101-61 168-144 202-83-34-144-101-144-202V138l144-64z' fill='none' stroke='%2322d3ee' stroke-width='20'/%3E%3Ctext x='256' y='304' text-anchor='middle' fill='%23a3e635' font-family='system-ui,sans-serif' font-size='144' font-weight='800'%3ETS%3C/text%3E%3C/svg%3E",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
