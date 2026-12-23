@@ -1298,18 +1298,26 @@ window.addEventListener("unhandledrejection", function (ev) {
 });
 
 </script>
-<!-- Auth Screen (Sign In / Create Account) -->
+<!-- Auth Screen (Toggle between Create Account & Log In) -->
 <div id="auth-screen" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(10,12,18,0.92); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px;">
   <div style="width:100%; max-width:360px; background:#141923; border:1px solid #263042; border-radius:14px; padding:20px; color:#eef2f7; font-family:inherit;">
-    <h2 style="margin:0 0 6px; font-size:20px;">Welcome to TrustStake</h2>
-    <p style="margin:0 0 14px; font-size:13px; color:#9aa6b8;">Sign in or create an account to build a verified track record.</p>
+    <h2 id="auth-title" style="margin:0 0 6px; font-size:20px;">Create your TrustStake account</h2>
+    <p id="auth-subtitle" style="margin:0 0 14px; font-size:13px; color:#9aa6b8;">Build a verified, persistent track record in the beta.</p>
+
     <input id="auth-email" type="email" placeholder="Email address" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:10px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
-    <input id="auth-password" type="password" placeholder="Password (min 6 characters)" style="width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:12px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
-    <div style="display:flex; gap:8px;">
-      <button id="btn-signin" type="button" style="flex:1; padding:10px; border:none; border-radius:8px; background:#22c55e; color:#06210f; font-weight:700; cursor:pointer;">Sign In</button>
-      <button id="btn-signup" type="button" style="flex:1; padding:10px; border:1px solid #334155; border-radius:8px; background:#1e293b; color:#f8fafc; font-weight:600; cursor:pointer;">Create Account</button>
+
+    <div style="position:relative; margin-bottom:12px;">
+      <input id="auth-password" type="password" placeholder="Password (min 6 characters)" style="width:100%; box-sizing:border-box; padding:10px 58px 10px 12px; border-radius:8px; border:1px solid #2c384d; background:#0d1118; color:#fff;" />
+      <button id="toggle-pw" type="button" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:#9aa6b8; font-size:12px; font-weight:600; cursor:pointer; padding:4px 6px;">Show</button>
     </div>
-    <p id="auth-msg" style="margin:12px 0 0; font-size:12px; color:#fbbf24; min-height:16px;"></p>
+
+    <button id="btn-auth-submit" type="button" style="width:100%; padding:11px; border:none; border-radius:8px; background:#22c55e; color:#06210f; font-weight:700; cursor:pointer;">Create Account</button>
+
+    <p style="margin:14px 0 0; font-size:13px; text-align:center; color:#9aa6b8;">
+      <span id="auth-switch-text">Already have an account?</span>
+      <button id="auth-switch-btn" type="button" style="background:none; border:none; color:#22c55e; font-weight:600; cursor:pointer; padding:0 4px; text-decoration:underline;">Log in</button>
+    </p>
+    <p id="auth-msg" style="margin:10px 0 0; font-size:12px; color:#fbbf24; min-height:16px; text-align:center;"></p>
   </div>
 </div>
 
@@ -1342,44 +1350,61 @@ window.addEventListener("unhandledrejection", function (ev) {
     document.getElementById("onboarding-screen").style.display = "none";
   }
 
-  document.getElementById("btn-signin").addEventListener("click", async () => {
-    const email = document.getElementById("auth-email").value.trim();
-    const password = document.getElementById("auth-password").value;
-    const msg = document.getElementById("auth-msg");
-    msg.textContent = "Signing in...";
+  let authMode = "signup";
 
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      msg.textContent = error.message;
-      return;
-    }
-
-    hideAuthScreen();
-    await syncCloud();
-
-    const myProfile = S.profiles?.[data.user.id];
-    if (!myProfile || !myProfile.display_name || myProfile.display_name === "member") {
-      showOnboardingScreen();
+  document.getElementById("toggle-pw").addEventListener("click", () => {
+    const pw = document.getElementById("auth-password");
+    const btn = document.getElementById("toggle-pw");
+    if (pw.type === "password") {
+      pw.type = "text";
+      btn.textContent = "Hide";
+    } else {
+      pw.type = "password";
+      btn.textContent = "Show";
     }
   });
 
-  document.getElementById("btn-signup").addEventListener("click", async () => {
+  document.getElementById("auth-switch-btn").addEventListener("click", () => {
+    authMode = authMode === "signup" ? "login" : "signup";
+    const isSignup = authMode === "signup";
+    document.getElementById("auth-title").textContent = isSignup ? "Create your TrustStake account" : "Welcome back";
+    document.getElementById("auth-subtitle").textContent = isSignup ? "Build a verified, persistent track record in the beta." : "Log in to access your picks and balance.";
+    document.getElementById("btn-auth-submit").textContent = isSignup ? "Create Account" : "Log In";
+    document.getElementById("auth-switch-text").textContent = isSignup ? "Already have an account?" : "New to TrustStake?";
+    document.getElementById("auth-switch-btn").textContent = isSignup ? "Log in" : "Create account";
+    document.getElementById("auth-msg").textContent = "";
+  });
+
+  document.getElementById("btn-auth-submit").addEventListener("click", async () => {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const msg = document.getElementById("auth-msg");
-    msg.textContent = "Creating account...";
 
-    const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) {
-      msg.textContent = error.message;
+    if (!email || password.length < 6) {
+      msg.textContent = "Enter a valid email and a password of at least 6 characters.";
       return;
     }
 
-    if (data.session) {
-      hideAuthScreen();
-      showOnboardingScreen();
+    if (authMode === "signup") {
+      msg.textContent = "Creating account...";
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) { msg.textContent = error.message; return; }
+      if (data.session) {
+        hideAuthScreen();
+        showOnboardingScreen();
+      } else {
+        msg.textContent = "Account created! Check your inbox/spam to confirm your email, then log in.";
+      }
     } else {
-      msg.textContent = "Account created! Check your inbox/spam to confirm your email, then tap Sign In.";
+      msg.textContent = "Logging in...";
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = error.message; return; }
+      hideAuthScreen();
+      await syncCloud();
+      const myProfile = S.profiles?.[data.user.id];
+      if (!myProfile || !myProfile.display_name || myProfile.display_name === "member") {
+        showOnboardingScreen();
+      }
     }
   });
 
@@ -1399,21 +1424,19 @@ window.addEventListener("unhandledrejection", function (ev) {
       p_role: role,
     });
 
-    if (error) {
-      msg.textContent = error.message;
-      return;
-    }
-
+    if (error) { msg.textContent = error.message; return; }
     hideOnboardingScreen();
     await syncCloud();
-  });  (async () => {
+  });
+
+  (async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.user) {
       showAuthScreen();
     }
   })();
-
 </script>
+
 
 </body>
 </html>
