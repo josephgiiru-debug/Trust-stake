@@ -1406,7 +1406,13 @@ window.addEventListener("unhandledrejection", function (ev) {
 
     hideOnboardingScreen();
     await syncCloud();
-  });
+  });  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session?.user) {
+      showAuthScreen();
+    }
+  })();
+
 </script>
 
 </body>
