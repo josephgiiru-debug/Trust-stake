@@ -480,7 +480,7 @@ async function syncCloud() {
 
   $("#conn-status").textContent = "Connected to Supabase · User " + user.id.slice(0, 8) + "…";
 }
-
+window.syncCloud = syncCloud;
 const ROLE_NAV = {
   buyer: [
     ["dash", "Home", "▦"],
