@@ -509,8 +509,8 @@ const ROLE_NAV = {
 };
 
 function renderNav() {
-  if (S.role === "admin" && !isAdmin()) S.role = "buyer";
-  const items = ROLE_NAV[S.role] || ROLE_NAV.buyer;
+  const effectiveRole = isAdmin() ? "admin" : S.role;
+const items = ROLE_NAV[effectiveRole] || ROLE_NAV.buyer;
   if (!items.some(([k]) => k === S.view)) {
     S.view = items[0][0];
   }
@@ -518,12 +518,12 @@ function renderNav() {
     `<button data-go="${k}" class="${S.view === k ? "on" : ""}"><span class="i">${i}</span>${l}</button>`
   ).join("");
 
-  const badge = $("#role-badge");
+    const badge = $("#role-badge");
   if (badge) {
-    badge.className = "role-chip " + S.role;
-    badge.textContent = S.role.charAt(0).toUpperCase() + S.role.slice(1);
+    badge.className = "role-chip " + effectiveRole;
+    badge.textContent = effectiveRole.charAt(0).toUpperCase() + effectiveRole.slice(1);
   }
-  document.body.setAttribute("data-role", S.role);
+  document.body.setAttribute("data-role", effectiveRole);
 }
 
 function qr(h) {
