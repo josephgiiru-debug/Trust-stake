@@ -212,7 +212,7 @@ if (marketKey === "h2h") {
       event_id: selectedEvent.id,
       market: marketKey === "totals" ? "Totals" : "1X2",
       market_key: marketKey,
-      selection: selectionvalue,
+      selection: selectionValue,
       selection_key: selectionLabel.toLowerCase().replace(/\s+/g, "_"),
       odds,
       reference_odds: odds,
