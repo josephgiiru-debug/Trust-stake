@@ -224,7 +224,7 @@ if (marketKey === "h2h") {
       staked_own_money: false,
       locked_at: lockedAt,
       sha256_hash: sha256Hash,
-      status: "LOCKED",
+      status: "Pending",
     };
 
     const { data, error } = await supabase.from("picks").insert(row).select().single();
