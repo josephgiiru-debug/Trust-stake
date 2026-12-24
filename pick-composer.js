@@ -172,6 +172,27 @@ export function createPickComposer({
     const parsedSel = JSON.parse(selectionEl.value || '{"name":"Selection"}');
     const selectionLabel = parsedSel.point != null ? `${parsedSel.name} (${parsedSel.point})` : parsedSel.name;
     const lockedAt = new Date().toISOString();
+const rawName = String(parsedSel?.name || "").trim();
+const lowerName = rawName.toLowerCase();
+const homeName = String(selectedEvent.home_team || "").trim().toLowerCase();
+const awayName = String(selectedEvent.away_team || "").trim().toLowerCase();
+
+let selectionValue = selectionLabel;
+if (marketKey === "h2h") {
+  if (lowerName === "home" || (homeName && lowerName === homeName)) {
+    selectionValue = "Home";
+  } else if (lowerName === "away" || (awayName && lowerName === awayName)) {
+    selectionValue = "Away";
+  } else if (lowerName === "draw" || lowerName.startsWith("draw")) {
+    selectionValue = "Draw";
+  }
+} else if (marketKey === "totals") {
+  if (lowerName.startsWith("over")) {
+    selectionValue = parsedSel?.point != null ? `Over ${parsedSel.point}` : "Over 2.5";
+  } else if (lowerName.startsWith("under")) {
+    selectionValue = parsedSel?.point != null ? `Under ${parsedSel.point}` : "Under 2.5";
+  }
+}
 
     const hashInput = JSON.stringify({
       seller_id: user.id,
@@ -191,7 +212,7 @@ export function createPickComposer({
       event_id: selectedEvent.id,
       market: marketKey === "totals" ? "Totals" : "1X2",
       market_key: marketKey,
-      selection: selectionLabel,
+      selection: selectionvalue,
       selection_key: selectionLabel.toLowerCase().replace(/\s+/g, "_"),
       odds,
       reference_odds: odds,
