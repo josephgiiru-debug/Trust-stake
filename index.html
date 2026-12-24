@@ -294,7 +294,7 @@ const pc = x => (x >= 0 ? "+" : "") + Number(x).toFixed(1) + "%";
 const f1 = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
 const fmtUtc = ts => new Date(ts).toISOString().replace("T", " ").slice(0, 19) + " UTC";
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);window.sb = sb;
 
 let S = {
   userId: null,
@@ -314,7 +314,7 @@ let S = {
   picks: [],
   receipts: []
 };
-  
+window.S = S;  
 const ADMIN_IDS = ["1f8297ca-9d38-46af-bd45-fc902a99da07"];
 const isAdmin = () => Boolean(S.userId && ADMIN_IDS.includes(S.userId));
 
