@@ -267,7 +267,7 @@ footer{
 </header>
 
 <main id="app"></main>
-
+<div id="truststake-composer"></div>
 <footer>
   <div class="row">
     <span id="conn-status">Connecting to Supabase…</span>
@@ -295,6 +295,16 @@ const f1 = x => (x >= 0 ? "+" : "") + Number(x).toFixed(2);
 const fmtUtc = ts => new Date(ts).toISOString().replace("T", " ").slice(0, 19) + " UTC";
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);window.sb = sb;
+import { createPickComposer } from "./pick-composer.js";
+
+createPickComposer({
+  supabaseUrl: SUPABASE_URL,
+  supabasePublishableKey: SUPABASE_KEY,
+  containerEl: document.getElementById("truststake-composer"),
+  onLocked(pick) {
+    console.log("Locked pick:", pick);
+  },
+});
 
 let S = {
   userId: null,
