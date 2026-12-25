@@ -1300,7 +1300,7 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 
-try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_) {}
+try { if (localStorage.getItem(AGE_KEY) === "1") document.querySelector("#gate")?.remove(); } catch (_) {}
 
 (async () => {
   render();
