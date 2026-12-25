@@ -1088,7 +1088,7 @@ const ok = recomputed === o.sha256_hash;
   <summary class="mu" style="cursor:pointer">Show SHA-256 hashes</summary>
   <div class="hash" style="margin-top:6px">Stored: ${o.sha256_hash}<br>Recomputed: ${recomputed}</div>
 </details>
-`; 
+</div>`; 
 
 const acts = {
   async pub() {
@@ -1194,7 +1194,7 @@ function render() {
   $("#app").innerHTML = V[S.view]();
   if (S.view === "verify") showVerify();
 }
-/*
+
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-share]");
   if (!t) return;
@@ -1245,7 +1245,7 @@ const { error } = await client.rpc("unlock_pick", { p_pick_id: +d.buy });
     toast(err?.message || String(err), true);
   }
 });
-*/
+  
 document.addEventListener("change", e => {
   const id = e.target.id || "";
   if (id === "m-q") { S.mq = e.target.value; render(); }
