@@ -1148,7 +1148,9 @@ const { error } = await client.from("picks").insert([payload]);
     };
     payload.sha256_hash = await mkReceiptHash(payload);
 
-    const { error } = await sb.from("receipts").insert([payload]);
+    const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
+const { error } = await client.from("receipts").insert([payload]);
     if (error) return toast(error.message, true);
     toast("Receipt sealed in Supabase (" + id + ").");
     await syncCloud();
@@ -1162,7 +1164,9 @@ const { error } = await client.from("picks").insert([payload]);
   },
 
   async settle() {
-    const { data, error } = await sb.rpc("settle_kicked_off_events");
+    const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
+const { data, error } = await client.rpc("settle_kicked_off_events");
     if (error) return toast(error.message, true);
     toast("Settled " + (data?.settled_events ?? 0) + " kicked-off event(s).");
     await syncCloud();
@@ -1173,7 +1177,9 @@ const { error } = await client.from("picks").insert([payload]);
     const p_event_id = +$("#s-ev").value;
     const p_home_score = +$("#s-hs").value;
     const p_away_score = +$("#s-as").value;
-    const { error } = await sb.rpc("settle_event", { p_event_id, p_home_score, p_away_score });
+    const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
+const { error } = await client.rpc("settle_event", { p_event_id, p_home_score, p_away_score });
     if (error) return toast(error.message, true);
     toast("Match settled via Supabase RPC.");
     await syncCloud();
@@ -1204,7 +1210,9 @@ document.addEventListener("click", async e => {
     } else if (d.act && acts[d.act]) {
       await acts[d.act]();
     } else if (d.buy) {
-      const { error } = await sb.rpc("unlock_pick", { p_pick_id: +d.buy });
+      const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
+const { error } = await client.rpc("unlock_pick", { p_pick_id: +d.buy });
       if (error) return toast(error.message, true);
       toast("Pick unlocked via Supabase escrow.");
       await syncCloud();
