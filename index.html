@@ -420,6 +420,10 @@ async function mkReceiptHash(r) {
   return sha(s);
 }
 
+window.getSb = function getSb() {
+  return (typeof window !== "undefined" && window.sb) ||
+    (typeof sb !== "undefined" ? sb : null);
+};
 
 async function ensureAuth() {
   try {
@@ -1089,9 +1093,7 @@ const ok = recomputed === o.sha256_hash;
     </div>
   `;
 }
-const getSb = () =>
-  (typeof window !== "undefined" && window.sb) ||
-  (typeof sb !== "undefined" ? sb : null);
+
 const acts = {
   async pub() {
     if (!S.userId) await ensureAuth();
