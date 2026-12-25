@@ -423,7 +423,9 @@ async function mkReceiptHash(r) {
 
 async function ensureAuth() {
   try {
-    const { data: { session }, error: sessErr } = await sb.auth.getSession();
+   const client = getSb();
+if (!client) return null;
+const { data: { session }, error: sessErr } = await client.auth.getSession(); 
     if (sessErr) throw sessErr;
     if (session?.user) {
       S.userId = session.user.id;
@@ -442,19 +444,20 @@ async function ensureAuth() {
   }
 
 }
-
 async function syncCloud() {
   const user = await ensureAuth();
   if (!user) return;
+const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
 
-  const [evRes, profRes, bookRes, pickRes, recRes, buyRes] = await Promise.all([
-    sb.from("events").select("*").order("id", { ascending: true }),
-    sb.from("profiles").select("*"),
-    sb.from("bookmaker_radar").select("*").order("trust_score", { ascending: false }),
-    sb.from("picks").select("*").order("id", { ascending: false }),
-    sb.from("receipts").select("*").order("locked_at", { ascending: false }),
-    sb.from("pick_purchases").select("*").order("id", { ascending: false })
-  ]);
+const [evRes, profRes, bookRes, pickRes, recRes, buyRes] = await Promise.all([
+  client.from("events").select("*").order("id", { ascending: true }),
+  client.from("profiles").select("*"),
+  client.from("bookmaker_radar").select("*").order("trust_score", { ascending: false }),
+  client.from("picks").select("*").order("id", { ascending: false }),
+  client.from("receipts").select("*").order("locked_at", { ascending: false }),
+  client.from("pick_purchases").select("*").order("id", { ascending: false })
+]);
 
   if (evRes.error || profRes.error || bookRes.error || pickRes.error || recRes.error) {
   const errMsg = (evRes.error || profRes.error || bookRes.error || pickRes.error || recRes.error).message;
@@ -469,7 +472,7 @@ async function syncCloud() {
     S.profiles[p.id] = p;
   }
   if (!S.profiles[user.id]) {
-    const { data: created } = await sb
+    const { data: created } = await client
       .from("profiles")
       .insert([{ id: user.id, display_name: "You", role: S.role, credits: 500 }])
       .select()
