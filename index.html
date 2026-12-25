@@ -603,7 +603,7 @@ function publishPickFormHtml() {
   const futureRecs = S.receipts.filter(r => {
     const re = ev(r.event_id);
     return re && new Date(re.kickoff_at).getTime() > Date.now();
-  });
+  }
   return `
     <div class="card">
       <h2>+ Drop a pre-kickoff pick</h2>
