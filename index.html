@@ -1086,7 +1086,9 @@ const ok = recomputed === o.sha256_hash;
     </div>
   `;
 }
-
+const getSb = () =>
+  (typeof window !== "undefined" && window.sb) ||
+  (typeof sb !== "undefined" ? sb : null);
 const acts = {
   async pub() {
     if (!S.userId) await ensureAuth();
@@ -1112,7 +1114,9 @@ const acts = {
     };
     payload.sha256_hash = await mkHash(pickHashObj(payload));
  
-    const { error } = await sb.from("picks").insert([payload]);
+    const client = getSb();
+if (!client) return toast("Supabase client not ready yet.", true);
+const { error } = await client.from("picks").insert([payload]);
     if (error) return toast(error.message, true);
     toast("Pick sealed in Supabase.");
     await syncCloud();
