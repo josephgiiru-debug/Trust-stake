@@ -1331,7 +1331,7 @@ try { if (localStorage.getItem(AGE_KEY) === "1") $("#gate").remove(); } catch (_
   });
   window.addEventListener("error", function (ev) {
   var el = document.getElementById("conn-status");
-  if (el) el.textContent = "Error: " + (ev.message || "Script failed")+ " (line " + ev.lineno + ")"
+  if (el) el.textContent = "Error: " + (ev.message || "Script failed") + " | " + (ev.filename || "inline") + ":" + ev.lineno + ":" + ev.colno + " | getSb=" + (typeof window.getSb);
 });
 window.addEventListener("unhandledrejection", function (ev) {
   var el = document.getElementById("conn-status");
