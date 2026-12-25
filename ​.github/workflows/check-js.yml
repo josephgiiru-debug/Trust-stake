@@ -1,0 +1,38 @@
+name: Check inline module JS
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract and syntax-check <script type="module">
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const match = html.match(/<script\b[^>]*type=["'\'']module["'\''][^>]*>([\s\S]*?)<\/script>/i);
+            if (!match) {
+              console.error("No <script type=\"module\"> found");
+              process.exit(1);
+            }
+            const before = html.slice(0, match.index);
+            const startLine = before.split("\n").length;
+            const code = match[1];
+            const { spawnSync } = require("child_process");
+            const tmp = "/tmp/module_check.mjs";
+            fs.writeFileSync(tmp, code);
+            const res = spawnSync("node", ["--check", tmp], { encoding: "utf8" });
+            if (res.status !== 0) {
+              console.error("Module script starts at HTML line:", startLine);
+              console.error(res.stderr || res.stdout);
+              process.exit(res.status);
+            }
+            console.log("Syntax OK (module starts at HTML line " + startLine + ")");
+          '
