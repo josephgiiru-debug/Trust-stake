@@ -1432,19 +1432,22 @@ window.addEventListener("unhandledrejection", function (ev) {
 
     btn.disabled = true;
     try {
-      if (authMode === "signup") {
-        msg.textContent = "Creating account...";
-        const { data, error } = await sb.auth.signUp({ email, password });
-        if (error) { msg.textContent = error.message; return; }
-        if (data?.session) {
-          hideAuthScreen();
-          showOnboardingScreen();
-        } else {
-          msg.textContent = "Account created! Check your inbox/spam to confirm your email, then log in.";
-        }
-      } else {
-        msg.textContent = "Logging in...";
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  const client = getSb();
+  if (!client) { msg.textContent = "Supabase client not ready yet."; return; }
+  if (authMode === "signup") {
+    msg.textContent = "Creating account...";
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) { msg.textContent = error.message; return; }
+if (data?.session) {
+  hideAuthScreen();
+  showOnboardingScreen();
+} else {
+  msg.textContent = "Account created! Check your inbox/spam to confirm your email, then log in.";
+}
+
+  } else {
+    msg.textContent = "Logging in...";
+    const { data, error } = await client.auth.signInWithPassword({ email, password});
         if (error) { msg.textContent = error.message; return; }
         hideAuthScreen();
         await syncCloud();
@@ -1472,7 +1475,9 @@ window.addEventListener("unhandledrejection", function (ev) {
     }
 
     msg.textContent = "Saving profile...";
-    const { error } = await sb.rpc("set_onboarding_profile", {
+   const client = getSb();
+if (!client) { msg.textContent = "Supabase client not ready yet."; return; }
+const { error } = await client.rpc("set_onboarding_profile", { 
       p_display_name: displayName,
       p_role: role,
     });
@@ -1481,13 +1486,15 @@ window.addEventListener("unhandledrejection", function (ev) {
     hideOnboardingScreen();
     await syncCloud();
   });
+(async () => {
+  const client = getSb();
+  if (!client) return;
+  const { data: { session } } = await client.auth.getSession();
+  if (!session?.user) {
+    showAuthScreen();
+  }
+})();
 
-  (async () => {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session?.user) {
-      showAuthScreen();
-    }
-  })();
 </script>
 
 
