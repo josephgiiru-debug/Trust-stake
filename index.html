@@ -1187,30 +1187,46 @@ function render() {
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-go],[data-act],[data-buy],[data-ver],[data-copy],[data-share]");
   if (!t) return;
-  const d = t.dataset;
-  if (d.go) {
-    S.view = d.go;
-    render();
-    window.scrollTo(0, 0);
-  } else if (d.act && acts[d.act]) {
-    await acts[d.act]();
-  } else if (d.buy) {
-    const { error } = await sb.rpc("unlock_pick", { p_pick_id: +d.buy });
-    if (error) return toast(error.message, true);
-    toast("Pick unlocked via Supabase escrow.");
-    await syncCloud();
-    render();
-  } else if (d.ver) {
-    S.vq = d.ver;
-    S.view = "verify";
-    render();
-  } else if (d.copy) {
-    try { await navigator.clipboard.writeText(d.copy); toast("Copied: " + d.copy); } catch (_) { toast(d.copy); }
-  } else if (d.share) {
-    const r = S.receipts.find(q => q.id === d.share);
-    if (!r) return;
-    const txt = shareSummaryText(r);
-    try { await navigator.clipboard.writeText(txt); toast("Copied summary."); } catch (_) { toast(txt); }
+
+  try {
+    const d = t.dataset;
+    if (d.go) {
+      S.view = d.go;
+      render();
+      window.scrollTo(0, 0);
+    } else if (d.act && acts[d.act]) {
+      await acts[d.act]();
+    } else if (d.buy) {
+      const { error } = await sb.rpc("unlock_pick", { p_pick_id: +d.buy });
+      if (error) return toast(error.message, true);
+      toast("Pick unlocked via Supabase escrow.");
+      await syncCloud();
+      render();
+    } else if (d.ver) {
+      S.vq = d.ver;
+      S.view = "verify";
+      render();
+    } else if (d.copy) {
+      try {
+        await navigator.clipboard.writeText(d.copy);
+        toast("Copied: " + d.copy);
+      } catch (_) {
+        toast(d.copy);
+      }
+    } else if (d.share) {
+      const r = S.receipts.find(q => q.id === d.share);
+      if (!r) return;
+      const txt = shareSummaryText(r);
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast("Copied summary.");
+      } catch (_) {
+        toast(txt);
+      }
+    }
+  } catch (err) {
+    console.error("Click handler error:", err);
+    toast(err?.message || String(err), true);
   }
 });
 
