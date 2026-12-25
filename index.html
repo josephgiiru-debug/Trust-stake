@@ -596,7 +596,7 @@ const evOpts = fut => S.events
 function shareSummaryText(r) {
   const e = ev(r.event_id);
   const [stLabel] = receiptState(r);
-  return `SlipVault Receipt ${r.id} | ${r.bookmaker} | ${evn(e)} | ${r.selection} (${r.market}) @ ${Number(r.odds).toFixed(2)} | Stake: ${r.stake} ${r.currency} | Status: ${stLabel} | SHA-256: ${r.sha256_hash.slice(0, 16)}…`;
+    return `SlipVault Receipt ${r.id} | ${r.bookmaker} | ${evn(e)} | ${r.selection} (${r.market}) @ ${Number(r.odds).toFixed(2)} | ${stLabel}`;
 }
 
 function publishPickFormHtml() {
