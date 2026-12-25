@@ -1191,9 +1191,12 @@ document.addEventListener("click", async e => {
   try {
     const d = t.dataset;
     if (d.go) {
-      S.view = d.go;
-      render();
-      window.scrollTo(0, 0);
+  toast("GO: " + d.go);
+  if (!V[d.go]) return toast("Missing view: " + d.go, true);
+  S.view = d.go;
+  render();
+  window.scrollTo(0, 0);
+}
     } else if (d.act && acts[d.act]) {
       await acts[d.act]();
     } else if (d.buy) {
