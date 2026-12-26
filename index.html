@@ -390,23 +390,36 @@ nav button.on,
   color: #cbd5e1 !important;
   opacity: 1 !important;
 }
-/* Fix dark-on-dark buttons & active nav icon */
-.btn,
-button,
-a.btn,
-.open-arena,
-[data-action*="arena"],
-nav button,
-nav a {
+body[data-role] button,
+body[data-role] button *,
+body[data-role] a.btn,
+body[data-role] a.btn *,
+body[data-role] .btn,
+body[data-role] .btn *,
+body[data-role] [role="button"],
+body[data-role] [role="button"] *,
+body[data-role] .open-arena,
+body[data-role] .open-arena *,
+body[data-role] [data-action*="arena"],
+body[data-role] [data-action*="arena"] *,
+body[data-role] nav a,
+body[data-role] nav a *,
+body[data-role] nav button,
+body[data-role] nav button * {
   color: #f1f5f9 !important;
+  opacity: 1 !important;
 }
 
-nav button.active,
-nav button.on,
-nav a.active {
+body[data-role] nav button.active,
+body[data-role] nav button.active *,
+body[data-role] nav button.on,
+body[data-role] nav button.on *,
+body[data-role] nav a.active,
+body[data-role] nav a.active * {
   background: linear-gradient(135deg, #22d3ee, #a3e635) !important;
   color: #051018 !important;
 }
+
 </style>
 </head>
 <body data-role="buyer">
