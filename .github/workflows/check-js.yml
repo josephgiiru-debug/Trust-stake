@@ -1,4 +1,4 @@
-name: Full module syntax error
+name: Trace tail brace depth
 
 on:
   push:
@@ -12,29 +12,75 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Print exact V8 syntax error
+      - name: Print brace depth for HTML 1190..1311
         run: |
-          cat << 'EOF' > /tmp/err_check.cjs
+          cat << 'EOF' > /tmp/tail_depth.cjs
           const fs = require("fs");
-          const { spawnSync } = require("child_process");
           const h = fs.readFileSync("index.html", "utf8");
           const m = h.match(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
           if (!m) { console.error("no module"); process.exit(1); }
           const start = h.slice(0, m.index).split("\n").length;
-          const lines = m[1].split("\n");
-          const out = "/tmp/full_module.mjs";
-          fs.writeFileSync(out, m[1]);
+          const src = m[1];
+          const lines = src.split("\n");
 
-          const r = spawnSync("node", ["--check", out], { encoding: "utf8" });
-          console.log("STATUS:", r.status);
-          console.log("STDERR:\n" + (r.stderr || "(empty)"));
-          console.log("STDOUT:\n" + (r.stdout || "(empty)"));
+          let i = 0, n = src.length, line = 1, mode = "code", brace = 0, paren = 0, bracket = 0;
+          const tpl = [];
+          const endBrace = new Map();
 
-          // Also print the first 80 lines of the module (HTML start..start+79)
-          for (let i = 0; i < Math.min(80, lines.length); i++) {
-            console.log(`HTML ${start + i}: ${lines[i]}`);
+          function prevNonWs() {
+            for (let j = i - 1; j >= 0; j--) if (!/\s/.test(src[j])) return src[j];
+            return "";
+          }
+
+          while (i < n) {
+            const ch = src[i], nxt = src[i + 1];
+            if (mode === "lc") { if (ch === "\n") { endBrace.set(line, [brace, paren, bracket, tpl.length]); mode = "code"; line++; } i++; continue; }
+            if (mode === "bc") { if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else { if (ch === "\n") line++; i++; } continue; }
+            if (mode === "sq") { if (ch === "\\") i += 2; else { if (ch === "'") mode = "code"; if (ch === "\n") line++; i++; } continue; }
+            if (mode === "dq") { if (ch === "\\") i += 2; else { if (ch === '"') mode = "code"; if (ch === "\n") line++; i++; } continue; }
+            if (mode === "tpl") {
+              if (ch === "\\") { i += 2; continue; }
+              if (ch === "`") { tpl.pop(); mode = "code"; i++; continue; }
+              if (ch === "$" && nxt === "{") { tpl.push(brace + 1); brace++; mode = "code"; i += 2; continue; }
+              if (ch === "\n") line++; i++; continue;
+            }
+            if (ch === "\n") { endBrace.set(line, [brace, paren, bracket, tpl.length]); line++; i++; continue; }
+            if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
+            if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
+            if (ch === "'") { mode = "sq"; i++; continue; }
+            if (ch === '"') { mode = "dq"; i++; continue; }
+            if (ch === "`") { tpl.push(0); mode = "tpl"; i++; continue; }
+            if (ch === "/" && /[=(,[!&?:;{}~^+-]/.test(prevNonWs())) {
+              i++; let cls = false;
+              while (i < n) {
+                const c = src[i];
+                if (c === "\n") break;
+                if (c === "\\") { i += 2; continue; }
+                if (c === "[") cls = true; else if (c === "]") cls = false;
+                else if (c === "/" && !cls) { i++; while (i < n && /[a-z]/i.test(src[i])) i++; break; }
+                i++;
+              }
+              continue;
+            }
+            if (ch === "{") brace++;
+            else if (ch === "}") { brace--; if (tpl.length && brace < tpl[tpl.length - 1]) { tpl.pop(); mode = "tpl"; } }
+            else if (ch === "(") paren++;
+            else if (ch === ")") paren--;
+            else if (ch === "[") bracket++;
+            else if (ch === "]") bracket--;
+            i++;
+          }
+
+          console.log(`FINAL: mode=${mode} b=${brace} p=${paren} k=${bracket} t=${tpl.length}`);
+          for (let idx = 0; idx < lines.length; idx++) {
+            const hl = start + idx;
+            if (hl >= 1190) {
+              const [b, p, k, t] = endBrace.get(idx + 1) || [brace, paren, bracket, tpl.length];
+              console.log(`HTML ${hl} [b=${b} p=${p} k=${k} t=${t}]: ${lines[idx]}`);
+            }
           }
           EOF
-          node /tmp/err_check.cjs
+          node /tmp/tail_depth.cjs
+
 
 
