@@ -278,45 +278,6 @@ main {
 .num.info-tx { color: var(--cy) !important; }
 .num.warn-tx { color: var(--am) !important; }
 
-nav button.on {
-  background: linear-gradient(135deg, var(--cy), var(--li)) !important;
-  color: #051018 !important;
-}
-
-/* Buyer */
-body[data-role="buyer"] .card.hero {
-  border-color: var(--cy) !important;
-}
-body[data-role="buyer"] nav button.on {
-  background: linear-gradient(135deg, var(--cy), var(--li)) !important;
-  color: #051018 !important;
-}
-
-/* Seller (violet / cyan) */
-body[data-role="seller"] .card.hero {
-  border-color: var(--vi) !important;
-}
-body[data-role="seller"] .btn {
-  background: linear-gradient(135deg, var(--vi), var(--cy)) !important;
-  color: #0b0714 !important;
-}
-body[data-role="seller"] nav button.on {
-  background: linear-gradient(135deg, var(--vi), var(--cy)) !important;
-  color: #0b0714 !important;
-}
-
-/* Admin (amber / rose) */
-body[data-role="admin"] .card.hero {
-  border-color: var(--am) !important;
-}
-body[data-role="admin"] .btn {
-  background: linear-gradient(135deg, var(--am), var(--rd)) !important;
-  color: #171003 !important;
-}
-body[data-role="admin"] nav button.on {
-  background: linear-gradient(135deg, var(--am), var(--rd)) !important;
-  color: #171003 !important;
-}
 html,
 body,
 #app,
@@ -327,7 +288,6 @@ main,
   filter: none !important;
 }
 
-.card,
 .panel,
 .box,
 select,
@@ -352,52 +312,48 @@ footer nav {
   z-index: 60 !important;
 }
 
-.brand-mark,
-.brand-mark *,
-[class*="tab"],
-[role="tab"],
-a.btn,
-button.link,
-.open-arena,
-[data-action*="arena"] {
-  color: #e2e8f0 !important;
-  opacity: 1 !important;
-}
-
-nav a,
-nav button,
-.tabs button,
-.subnav button {
-  color: #cbd5e1 !important;
-  opacity: 1 !important;
-}
-
-nav a[aria-selected="true"],
-nav button[aria-selected="true"],
-nav a.active,
-nav button.active,
-nav button.on,
-.tabs button.active,
-.tabs button.on {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
-  color: #051018 !important;
-}
-
 /* Targeted readability guards (preserves gradients, borders, and KPI accents) */
 .mu,
 [style*="color:#9aa6b8"],
 [style*="color: #9aa6b8"],
 [style*="color:#94a3b8"],
 [style*="color: #94a3b8"] {
-  color: #cbd5e1;
-  opacity: 1;
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+/* Restore pill buttons, borders, and active states */
+.btn,
+button.btn,
+a.btn {
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  color: #f1f5f9 !important;
 }
 
-/* Only rescue buttons/links if their computed background is dark and text is dark */
-body[data-role] a.btn:not([class*="primary"]),
-body[data-role] .open-arena,
-body[data-role] [data-action*="arena"] {
-  color: #f1f5f9;
+.btn.primary,
+.btn-primary,
+[data-action="browse-arena"],
+.cta-primary {
+  background: linear-gradient(135deg, #22d3ee, #a3e635) !important;
+  border-color: transparent !important;
+  color: #051018 !important;
+}
+
+.open-arena,
+[data-action*="arena"] {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  color: #f1f5f9 !important;
+}
+
+nav a.active,
+nav button.active,
+nav button.on,
+nav button[aria-selected="true"],
+.tabs button.active,
+.tabs button.on {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+  color: #051018 !important;
 }
 
 </style>
