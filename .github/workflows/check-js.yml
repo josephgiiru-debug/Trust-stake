@@ -14,7 +14,7 @@ jobs:
           node-version: "22"
       - name: Bisect module script
         run: |
-          cat << 'EOF' > /tmp/b.mjs
+          cat << 'EOF' > /tmp/b.cjs
           const fs = require("fs");
           const { spawnSync } = require("child_process");
           const h = fs.readFileSync("index.html", "utf8");
@@ -32,4 +32,5 @@ jobs:
             if (r.status !== 0 && p < 1) break;
           }
           EOF
-          node /tmp/b.mjs
+          node /tmp/b.cjs
+
