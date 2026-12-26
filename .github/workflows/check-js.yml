@@ -1,4 +1,4 @@
-name: Pinpoint unclosed opener
+name: Find exact brace leak
 
 on:
   push:
@@ -12,23 +12,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Scan balance by HTML line
+      - name: Print top-level boundaries and depth
         run: |
-          cat << 'EOF' > /tmp/balance.cjs
+          cat << 'EOF' > /tmp/leak.cjs
           const fs = require("fs");
           const h = fs.readFileSync("index.html", "utf8");
           const m = h.match(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
-          if (!m) { console.error("no module"); process.exit(1); }
           const start = h.slice(0, m.index).split("\n").length;
           const src = m[1];
           const lines = src.split("\n");
 
-          // Simple JS lexer that tracks { } ( ) [ ] and `...` outside comments/strings
-          let i = 0, n = src.length, line = 1;
-          let mode = "code";
-          const tplStack = []; // depth of ${} inside each active template literal
-          let brace = 0, paren = 0, bracket = 0;
-          const snapshots = [];
+          let i = 0, n = src.length, line = 1, mode = "code", brace = 0;
+          const tpl = [];
+          const atLineEnd = new Map();
 
           function prevNonWs() {
             for (let j = i - 1; j >= 0; j--) if (!/\s/.test(src[j])) return src[j];
@@ -37,81 +33,51 @@ jobs:
 
           while (i < n) {
             const ch = src[i], nxt = src[i + 1];
-            if (mode === "lc") {
-              if (ch === "\n") { mode = "code"; snapshots.push({ line, brace, paren, bracket, tpl: tplStack.length, text: lines[line - 1] }); line++; }
-              i++; continue;
-            }
-            if (mode === "bc") {
-              if (ch === "*" && nxt === "/") { mode = "code"; i += 2; }
-              else { if (ch === "\n") line++; i++; }
-              continue;
-            }
-            if (mode === "sq") {
-              if (ch === "\\") { i += 2; continue; }
-              if (ch === "'") mode = "code";
-              if (ch === "\n") line++;
-              i++; continue;
-            }
-            if (mode === "dq") {
-              if (ch === "\\") { i += 2; continue; }
-              if (ch === '"') mode = "code";
-              if (ch === "\n") line++;
-              i++; continue;
-            }
+            if (mode === "lc") { if (ch === "\n") { atLineEnd.set(line, brace); mode = "code"; line++; } i++; continue; }
+            if (mode === "bc") { if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else { if (ch === "\n") line++; i++; } continue; }
+            if (mode === "sq") { if (ch === "\\") i += 2; else { if (ch === "'") mode = "code"; if (ch === "\n") line++; i++; } continue; }
+            if (mode === "dq") { if (ch === "\\") i += 2; else { if (ch === '"') mode = "code"; if (ch === "\n") line++; i++; } continue; }
             if (mode === "tpl") {
               if (ch === "\\") { i += 2; continue; }
-              if (ch === "`") { tplStack.pop(); mode = tplStack.length ? "code" : "code"; i++; continue; }
-              if (ch === "$" && nxt === "{") { tplStack.push(brace + 1); brace++; mode = "code"; i += 2; continue; }
-              if (ch === "\n") line++;
-              i++; continue;
+              if (ch === "`") { tpl.pop(); mode = "code"; i++; continue; }
+              if (ch === "$" && nxt === "{") { tpl.push(brace + 1); brace++; mode = "code"; i += 2; continue; }
+              if (ch === "\n") line++; i++; continue;
             }
-
-            if (ch === "\n") {
-              snapshots.push({ line, brace, paren, bracket, tpl: tplStack.length, text: lines[line - 1] });
-              line++; i++; continue;
-            }
+            if (ch === "\n") { atLineEnd.set(line, brace); line++; i++; continue; }
             if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
             if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
             if (ch === "'") { mode = "sq"; i++; continue; }
             if (ch === '"') { mode = "dq"; i++; continue; }
-            if (ch === "`") { tplStack.push(0); mode = "tpl"; i++; continue; }
+            if (ch === "`") { tpl.push(0); mode = "tpl"; i++; continue; }
             if (ch === "/" && /[=(,[!&?:;{}~^+-]/.test(prevNonWs())) {
-              i++;
-              let inClass = false;
+              i++; let cls = false;
               while (i < n) {
                 const c = src[i];
                 if (c === "\n") break;
                 if (c === "\\") { i += 2; continue; }
-                if (c === "[") inClass = true;
-                else if (c === "]") inClass = false;
-                else if (c === "/" && !inClass) { i++; while (i < n && /[a-z]/i.test(src[i])) i++; break; }
+                if (c === "[") cls = true; else if (c === "]") cls = false;
+                else if (c === "/" && !cls) { i++; while (i < n && /[a-z]/i.test(src[i])) i++; break; }
                 i++;
               }
               continue;
             }
-
             if (ch === "{") brace++;
             else if (ch === "}") {
               brace--;
-              if (tplStack.length && brace < tplStack[tplStack.length - 1]) {
-                tplStack.pop();
-                mode = "tpl";
-              }
-            } else if (ch === "(") paren++;
-            else if (ch === ")") paren--;
-            else if (ch === "[") bracket++;
-            else if (ch === "]") bracket--;
+              if (tpl.length && brace < tpl[tpl.length - 1]) { tpl.pop(); mode = "tpl"; }
+            }
             i++;
           }
 
-          console.log(`END: mode=${mode} tpl=${tplStack.length} brace=${brace} paren=${paren} bracket=${bracket}`);
-          console.log("--- Lines where brace drops < 0 or jumps at col 0 ---");
-          for (const s of snapshots) {
-            const htmlLine = start + s.line - 1;
-            const col0 = !/^\s/.test(s.text) && s.text.trim() !== "";
-            if (s.brace < 0 || s.paren < 0 || s.bracket < 0 || (col0 && (s.brace !== 0 || s.paren !== 0 || s.bracket !== 0) && /^(function|async function|const |let |var |class |window\.|document\.)/.test(s.text))) {
-              console.log(`HTML ${htmlLine} [b=${s.brace} p=${s.paren} k=${s.bracket} t=${s.tpl}]: ${s.text.slice(0, 90)}`);
+          lines.forEach((t, idx) => {
+            const hl = start + idx;
+            const b = atLineEnd.get(idx + 1);
+            if (/^(let S|const V|const acts|function |async function |window\.|document\.)/.test(t) || /^\s*\};?\s*$/.test(t)) {
+              if (hl <= 1040 || (hl >= 1090 && hl <= 1195)) {
+                console.log(`HTML ${hl} [b=${b}]: ${t.slice(0, 80)}`);
+              }
             }
-          }
+          });
           EOF
-          node /tmp/balance.cjs
+          node /tmp/leak.cjs
+
