@@ -1,4 +1,4 @@
-name: Trace tail brace depth
+name: Find exact leak line
 
 on:
   push:
@@ -12,20 +12,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Print brace depth for HTML 1190..1311
+      - name: Find lines with net-positive brace delta
         run: |
-          cat << 'EOF' > /tmp/tail_depth.cjs
+          cat << 'EOF' > /tmp/find_leak.cjs
           const fs = require("fs");
           const h = fs.readFileSync("index.html", "utf8");
           const m = h.match(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
-          if (!m) { console.error("no module"); process.exit(1); }
           const start = h.slice(0, m.index).split("\n").length;
           const src = m[1];
           const lines = src.split("\n");
 
-          let i = 0, n = src.length, line = 1, mode = "code", brace = 0, paren = 0, bracket = 0;
+          // Track stack of '{' positions (HTML line numbers) outside strings/comments/regex
+          let i = 0, n = src.length, line = 1, mode = "code", brace = 0;
           const tpl = [];
-          const endBrace = new Map();
+          const stack = [];
 
           function prevNonWs() {
             for (let j = i - 1; j >= 0; j--) if (!/\s/.test(src[j])) return src[j];
@@ -34,17 +34,17 @@ jobs:
 
           while (i < n) {
             const ch = src[i], nxt = src[i + 1];
-            if (mode === "lc") { if (ch === "\n") { endBrace.set(line, [brace, paren, bracket, tpl.length]); mode = "code"; line++; } i++; continue; }
+            if (mode === "lc") { if (ch === "\n") { mode = "code"; line++; } i++; continue; }
             if (mode === "bc") { if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else { if (ch === "\n") line++; i++; } continue; }
             if (mode === "sq") { if (ch === "\\") i += 2; else { if (ch === "'") mode = "code"; if (ch === "\n") line++; i++; } continue; }
             if (mode === "dq") { if (ch === "\\") i += 2; else { if (ch === '"') mode = "code"; if (ch === "\n") line++; i++; } continue; }
             if (mode === "tpl") {
               if (ch === "\\") { i += 2; continue; }
               if (ch === "`") { tpl.pop(); mode = "code"; i++; continue; }
-              if (ch === "$" && nxt === "{") { tpl.push(brace + 1); brace++; mode = "code"; i += 2; continue; }
+              if (ch === "$" && nxt === "{") { tpl.push(brace + 1); brace++; stack.push(start + line - 1); mode = "code"; i += 2; continue; }
               if (ch === "\n") line++; i++; continue;
             }
-            if (ch === "\n") { endBrace.set(line, [brace, paren, bracket, tpl.length]); line++; i++; continue; }
+            if (ch === "\n") { line++; i++; continue; }
             if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
             if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
             if (ch === "'") { mode = "sq"; i++; continue; }
@@ -62,25 +62,23 @@ jobs:
               }
               continue;
             }
-            if (ch === "{") brace++;
-            else if (ch === "}") { brace--; if (tpl.length && brace < tpl[tpl.length - 1]) { tpl.pop(); mode = "tpl"; } }
-            else if (ch === "(") paren++;
-            else if (ch === ")") paren--;
-            else if (ch === "[") bracket++;
-            else if (ch === "]") bracket--;
+            if (ch === "{") {
+              brace++;
+              stack.push(start + line - 1);
+            } else if (ch === "}") {
+              brace--;
+              stack.pop();
+              if (tpl.length && brace < tpl[tpl.length - 1]) { tpl.pop(); mode = "tpl"; }
+            }
             i++;
           }
 
-          console.log(`FINAL: mode=${mode} b=${brace} p=${paren} k=${bracket} t=${tpl.length}`);
-          for (let idx = 0; idx < lines.length; idx++) {
-            const hl = start + idx;
-            if (hl >= 1190) {
-              const [b, p, k, t] = endBrace.get(idx + 1) || [brace, paren, bracket, tpl.length];
-              console.log(`HTML ${hl} [b=${b} p=${p} k=${k} t=${t}]: ${lines[idx]}`);
-            }
+          console.log("Remaining open '{' HTML lines:", stack);
+          for (const hl of stack) {
+            console.log(`HTML ${hl}: ${lines[hl - start]}`);
           }
           EOF
-          node /tmp/tail_depth.cjs
+          node /tmp/find_leak.cjs
 
 
 
