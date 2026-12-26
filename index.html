@@ -379,45 +379,25 @@ nav button.active,
 nav button.on,
 .tabs button.active,
 .tabs button.on {
-  background: linear-gradient(135deg, #22d3ee, #a3e635) !important;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
   color: #051018 !important;
 }
+
+/* Targeted readability guards (preserves gradients, borders, and KPI accents) */
+.mu,
 [style*="color:#9aa6b8"],
 [style*="color: #9aa6b8"],
 [style*="color:#94a3b8"],
-[style*="color: #94a3b8"],
-.mu {
-  color: #cbd5e1 !important;
-  opacity: 1 !important;
-}
-body[data-role] button,
-body[data-role] button *,
-body[data-role] a.btn,
-body[data-role] a.btn *,
-body[data-role] .btn,
-body[data-role] .btn *,
-body[data-role] [role="button"],
-body[data-role] [role="button"] *,
-body[data-role] .open-arena,
-body[data-role] .open-arena *,
-body[data-role] [data-action*="arena"],
-body[data-role] [data-action*="arena"] *,
-body[data-role] nav a,
-body[data-role] nav a *,
-body[data-role] nav button,
-body[data-role] nav button * {
-  color: #f1f5f9 !important;
-  opacity: 1 !important;
+[style*="color: #94a3b8"] {
+  color: #cbd5e1;
+  opacity: 1;
 }
 
-body[data-role] nav button.active,
-body[data-role] nav button.active *,
-body[data-role] nav button.on,
-body[data-role] nav button.on *,
-body[data-role] nav a.active,
-body[data-role] nav a.active * {
-  background: linear-gradient(135deg, #22d3ee, #a3e635) !important;
-  color: #051018 !important;
+/* Only rescue buttons/links if their computed background is dark and text is dark */
+body[data-role] a.btn:not([class*="primary"]),
+body[data-role] .open-arena,
+body[data-role] [data-action*="arena"] {
+  color: #f1f5f9;
 }
 
 </style>
