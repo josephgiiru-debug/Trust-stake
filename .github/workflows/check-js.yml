@@ -1,4 +1,4 @@
-name: Find exact brace leak
+name: Bisect inline module JS
 
 on:
   push:
@@ -12,72 +12,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Print top-level boundaries and depth
+      - name: Bisect module with node --check
         run: |
-          cat << 'EOF' > /tmp/leak.cjs
+          cat << 'EOF' > /tmp/bisect_module.cjs
           const fs = require("fs");
+          const { spawnSync } = require("child_process");
           const h = fs.readFileSync("index.html", "utf8");
           const m = h.match(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
+          if (!m) { console.error("no module"); process.exit(1); }
           const start = h.slice(0, m.index).split("\n").length;
-          const src = m[1];
-          const lines = src.split("\n");
+          const lines = m[1].split("\n");
+          const cuts = [200, 400, 600, 800, 950, 1020, lines.length];
 
-          let i = 0, n = src.length, line = 1, mode = "code", brace = 0;
-          const tpl = [];
-          const atLineEnd = new Map();
-
-          function prevNonWs() {
-            for (let j = i - 1; j >= 0; j--) if (!/\s/.test(src[j])) return src[j];
-            return "";
+          for (const end of cuts) {
+            const slice = lines.slice(0, end).join("\n");
+            const tmp = "/tmp/slice_check.mjs";
+            fs.writeFileSync(tmp, slice);
+            const r = spawnSync("node", ["--check", tmp], { encoding: "utf8" });
+            const status = r.status === 0 ? "OK" : "FAIL";
+            const msg = (r.stderr || r.stdout || "").trim().split("\n")[0] || "";
+            console.log(`${status} up to JS ${end} (HTML ${start + end - 1}): ${msg}`);
           }
-
-          while (i < n) {
-            const ch = src[i], nxt = src[i + 1];
-            if (mode === "lc") { if (ch === "\n") { atLineEnd.set(line, brace); mode = "code"; line++; } i++; continue; }
-            if (mode === "bc") { if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else { if (ch === "\n") line++; i++; } continue; }
-            if (mode === "sq") { if (ch === "\\") i += 2; else { if (ch === "'") mode = "code"; if (ch === "\n") line++; i++; } continue; }
-            if (mode === "dq") { if (ch === "\\") i += 2; else { if (ch === '"') mode = "code"; if (ch === "\n") line++; i++; } continue; }
-            if (mode === "tpl") {
-              if (ch === "\\") { i += 2; continue; }
-              if (ch === "`") { tpl.pop(); mode = "code"; i++; continue; }
-              if (ch === "$" && nxt === "{") { tpl.push(brace + 1); brace++; mode = "code"; i += 2; continue; }
-              if (ch === "\n") line++; i++; continue;
-            }
-            if (ch === "\n") { atLineEnd.set(line, brace); line++; i++; continue; }
-            if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
-            if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
-            if (ch === "'") { mode = "sq"; i++; continue; }
-            if (ch === '"') { mode = "dq"; i++; continue; }
-            if (ch === "`") { tpl.push(0); mode = "tpl"; i++; continue; }
-            if (ch === "/" && /[=(,[!&?:;{}~^+-]/.test(prevNonWs())) {
-              i++; let cls = false;
-              while (i < n) {
-                const c = src[i];
-                if (c === "\n") break;
-                if (c === "\\") { i += 2; continue; }
-                if (c === "[") cls = true; else if (c === "]") cls = false;
-                else if (c === "/" && !cls) { i++; while (i < n && /[a-z]/i.test(src[i])) i++; break; }
-                i++;
-              }
-              continue;
-            }
-            if (ch === "{") brace++;
-            else if (ch === "}") {
-              brace--;
-              if (tpl.length && brace < tpl[tpl.length - 1]) { tpl.pop(); mode = "tpl"; }
-            }
-            i++;
-          }
-
-          lines.forEach((t, idx) => {
-            const hl = start + idx;
-            const b = atLineEnd.get(idx + 1);
-            if (/^(let S|const V|const acts|function |async function |window\.|document\.)/.test(t) || /^\s*\};?\s*$/.test(t)) {
-              if (hl <= 1040 || (hl >= 1090 && hl <= 1195)) {
-                console.log(`HTML ${hl} [b=${b}]: ${t.slice(0, 80)}`);
-              }
-            }
-          });
           EOF
-          node /tmp/leak.cjs
+          node /tmp/bisect_module.cjs
+
 
