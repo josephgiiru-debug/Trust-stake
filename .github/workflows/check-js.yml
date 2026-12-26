@@ -1,4 +1,4 @@
-name: Bisect inline module JS
+name: Full module syntax error
 
 on:
   push:
@@ -12,9 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Bisect module with node --check
+      - name: Print exact V8 syntax error
         run: |
-          cat << 'EOF' > /tmp/bisect_module.cjs
+          cat << 'EOF' > /tmp/err_check.cjs
           const fs = require("fs");
           const { spawnSync } = require("child_process");
           const h = fs.readFileSync("index.html", "utf8");
@@ -22,18 +22,19 @@ jobs:
           if (!m) { console.error("no module"); process.exit(1); }
           const start = h.slice(0, m.index).split("\n").length;
           const lines = m[1].split("\n");
-          const cuts = [200, 400, 600, 800, 950, 1020, lines.length];
+          const out = "/tmp/full_module.mjs";
+          fs.writeFileSync(out, m[1]);
 
-          for (const end of cuts) {
-            const slice = lines.slice(0, end).join("\n");
-            const tmp = "/tmp/slice_check.mjs";
-            fs.writeFileSync(tmp, slice);
-            const r = spawnSync("node", ["--check", tmp], { encoding: "utf8" });
-            const status = r.status === 0 ? "OK" : "FAIL";
-            const msg = (r.stderr || r.stdout || "").trim().split("\n")[0] || "";
-            console.log(`${status} up to JS ${end} (HTML ${start + end - 1}): ${msg}`);
+          const r = spawnSync("node", ["--check", out], { encoding: "utf8" });
+          console.log("STATUS:", r.status);
+          console.log("STDERR:\n" + (r.stderr || "(empty)"));
+          console.log("STDOUT:\n" + (r.stdout || "(empty)"));
+
+          // Also print the first 80 lines of the module (HTML start..start+79)
+          for (let i = 0; i < Math.min(80, lines.length); i++) {
+            console.log(`HTML ${start + i}: ${lines[i]}`);
           }
           EOF
-          node /tmp/bisect_module.cjs
+          node /tmp/err_check.cjs
 
 
