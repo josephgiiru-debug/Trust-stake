@@ -6,7 +6,7 @@
 <title>TrustStake — Verified Sports Picks</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0b1220">
-
+<meta name="color-scheme" content="dark">
 <!-- WhatsApp / Open Graph Preview -->
 <meta property="og:title" content="TrustStake — Verified Sports Picks">
 <meta property="og:description" content="Verify every tipster's pick with SHA-256 proof before you trust. Free picks open; paid picks stay locked until unlocked.">
@@ -316,6 +316,40 @@ body[data-role="admin"] .btn {
 body[data-role="admin"] nav button.on {
   background: linear-gradient(135deg, var(--am), var(--rd)) !important;
   color: #171003 !important;
+}
+html,
+body,
+#app,
+main,
+#truststake-composer {
+  background: #080c14 !important;
+  color: #f1f5f9 !important;
+  filter: none !important;
+}
+
+.card,
+.panel,
+.box,
+select,
+input,
+textarea {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+nav,
+.bottom-nav,
+footer nav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: translate3d(0, 0, 0) !important;
+  backface-visibility: hidden !important;
+  will-change: transform !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  z-index: 60 !important;
 }
 </style>
 </head>
