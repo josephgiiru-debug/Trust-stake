@@ -16,22 +16,49 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
+            const { spawnSync } = require("child_process");
             const html = fs.readFileSync("index.html", "utf8");
             const match = html.match(/<script\b[^>]*type=["'\'']module["'\''][^>]*>([\s\S]*?)<\/script>/i);
             if (!match) {
               console.error("No <script type=\"module\"> found");
               process.exit(1);
             }
-            const before = html.slice(0, match.index);
-            const startLine = before.split("\n").length;
+            const startLine = html.slice(0, match.index).split("\n").length;
             const code = match[1];
-            const { spawnSync } = require("child_process");
             const tmp = "/tmp/module_check.mjs";
             fs.writeFileSync(tmp, code);
             const res = spawnSync("node", ["--check", tmp], { encoding: "utf8" });
             if (res.status !== 0) {
               console.error("Module script starts at HTML line:", startLine);
               console.error(res.stderr || res.stdout);
+
+              // Find unclosed {, (, [, or `
+              const stack = [];
+              let inStr = null, esc = false, inLine = false, inBlock = false;
+              let line = startLine;
+              for (let i = 0; i < code.length; i++) {
+                const c = code[i], n = code[i + 1];
+                if (c === "\n") { line++; inLine = false; continue; }
+                if (inLine) continue;
+                if (inBlock) { if (c === "*" && n === "/") { inBlock = false; i++; } continue; }
+                if (inStr) {
+                  if (esc) { esc = false; continue; }
+                  if (c === "\\") { esc = true; continue; }
+                  if (c === inStr) { inStr = null; stack.pop(); }
+                  continue;
+                }
+                if (c === "/" && n === "/") { inLine = true; i++; continue; }
+                if (c === "/" && n === "*") { inBlock = true; i++; continue; }
+                if (c === "\"" || c === "\x27" || c === "`") {
+                  inStr = c; stack.push({ ch: c, line }); continue;
+                }
+                if (c === "{" || c === "(" || c === "[") stack.push({ ch: c, line });
+                else if (c === "}" || c === ")" || c === "]") stack.pop();
+              }
+              console.error("Unclosed openers (last 5):");
+              for (const item of stack.slice(-5)) {
+                console.error(`  ${item.ch} opened at HTML line ${item.line}`);
+              }
               process.exit(res.status);
             }
             console.log("Syntax OK (module starts at HTML line " + startLine + ")");
