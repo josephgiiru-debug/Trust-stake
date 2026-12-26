@@ -23,13 +23,12 @@ jobs:
           const s = h.slice(0, m.index).split("\n").length;
           const L = m[1].split("\n");
           const f = "/tmp/check_slice.mjs";
-          for (const p of [0.5, 0.75, 0.85, 0.92, 0.96, 1]) {
+          for (const p of [0.25, 0.35, 0.45, 0.5, 1]) {
             const e = Math.max(1, Math.floor(L.length * p));
             fs.writeFileSync(f, L.slice(0, e).join("\n"));
             const r = spawnSync("node", ["--check", f], { encoding: "utf8" });
-            const msg = (r.stderr || "").split("\n")[0] || "OK";
-            console.log(`${Math.round(p * 100)}% (HTML ~${s + e - 1}): ${msg}`);
-            if (r.status !== 0 && p < 1) break;
+            const err = (r.stderr || "").split("\n").filter(Boolean).slice(0, 3).join(" | ") || "OK";
+            console.log(`${Math.round(p * 100)}% (end HTML ~${s + e - 1}): ${err}`);
           }
           EOF
           node /tmp/b.cjs
