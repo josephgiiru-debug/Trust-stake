@@ -1089,7 +1089,7 @@ const ok = recomputed === o.sha256_hash;
   <div class="hash" style="margin-top:6px">Stored: ${o.sha256_hash}<br>Recomputed: ${recomputed}</div>
 </details>
 </div>`; 
-
+}
 const acts = {
   async pub() {
     if (!S.userId) await ensureAuth();
