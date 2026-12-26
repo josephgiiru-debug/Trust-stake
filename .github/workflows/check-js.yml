@@ -1,4 +1,4 @@
-name: Find unclosed opener
+name: Check inline module JS
 
 on:
   push:
@@ -12,119 +12,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Scan module openers
+      - name: Check module script
         run: |
-          cat << 'EOF' > /tmp/scan.cjs
+          cat << 'EOF' > /tmp/check_full.cjs
           const fs = require("fs");
+          const { spawnSync } = require("child_process");
           const h = fs.readFileSync("index.html", "utf8");
           const m = h.match(/<script\b[^>]*type=["']module["'][^>]*>([\s\S]*?)<\/script>/i);
           if (!m) { console.error("no module"); process.exit(1); }
-          const start = h.slice(0, m.index).split("\n").length;
-          const src = m[1];
-          const lines = src.split("\n");
-
-          let line = 1, i = 0, n = src.length;
-          let mode = "code";
-          const stack = [];
-          let mismatches = 0;
-
-          function prevNonWs() {
-            for (let j = i - 1; j >= 0; j--) {
-              if (!/\s/.test(src[j])) return src[j];
-            }
-            return "";
-          }
-
-          while (i < n) {
-            const ch = src[i], nxt = src[i + 1];
-
-            if (mode === "lc") {
-              if (ch === "\n") { mode = "code"; line++; }
-              i++;
-              continue;
-            }
-            if (ch === "\n") { line++; i++; continue; }
-
-            if (mode === "bc") {
-              if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else i++;
-              continue;
-            }
-            if (mode === "sq") {
-              if (ch === "\\") i += 2;
-              else if (ch === "'") { mode = "code"; i++; }
-              else i++;
-              continue;
-            }
-            if (mode === "dq") {
-              if (ch === "\\") i += 2;
-              else if (ch === '"') { mode = "code"; i++; }
-              else i++;
-              continue;
-            }
-            if (mode === "tpl") {
-              if (ch === "\\") i += 2;
-              else if (ch === "`") { stack.pop(); mode = "code"; i++; }
-              else if (ch === "$" && nxt === "{") {
-                stack.push({ type: "${", line });
-                mode = "code";
-                i += 2;
-              } else i++;
-              continue;
-            }
-
-            if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
-            if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
-            if (ch === "'") { mode = "sq"; i++; continue; }
-            if (ch === '"') { mode = "dq"; i++; continue; }
-            if (ch === "`") {
-              stack.push({ type: "`", line });
-              mode = "tpl";
-              i++;
-              continue;
-            }
-            if (ch === "/" && /[=(,[!&?:;{}~^+-]/.test(prevNonWs())) {
-              i++;
-              let inClass = false;
-              while (i < n) {
-                const c = src[i];
-                if (c === "\n") { line++; mode = "code"; break; }
-                if (c === "\\") { i += 2; continue; }
-                if (c === "[") inClass = true;
-                else if (c === "]") inClass = false;
-                else if (c === "/" && !inClass) { i++; while (i < n && /[a-z]/i.test(src[i])) i++; break; }
-                i++;
-              }
-              continue;
-            }
-
-            if (ch === "{" || ch === "(" || ch === "[") {
-              stack.push({ type: ch, line });
-            } else if (ch === "}" || ch === ")" || ch === "]") {
-              const want = ch === "}" ? "{" : ch === ")" ? "(" : "[";
-              if (stack.length && stack[stack.length - 1].type === "${" && ch === "}") {
-                stack.pop();
-                mode = "tpl";
-              } else if (stack.length && stack[stack.length - 1].type === want) {
-                stack.pop();
-              } else if (mismatches < 10) {
-                mismatches++;
-                console.log(`MISMATCH ${ch} at HTML ${start + line - 1} (top=${JSON.stringify(stack.slice(-1)[0])})`);
-              }
-            }
-            i++;
-          }
-
-          console.log("Final mode:", mode, "| stack length:", stack.length);
-          for (const item of stack.slice(-12)) {
-            console.log(`  ${item.type} opened at HTML ${start + item.line - 1}: ${lines[item.line - 1]}`);
-          }
-          if (stack.length) {
-            const first = stack[0];
-            console.log(`First unclosed: ${first.type} at HTML ${start + first.line - 1}`);
-          }
-          process.exit(1);
+          fs.writeFileSync("/tmp/full_module.mjs", m[1]);
+          const r = spawnSync("node", ["--check", "/tmp/full_module.mjs"], { stdio: "inherit" });
+          process.exit(r.status ?? 1);
           EOF
-          node /tmp/scan.cjs
+          node /tmp/check_full.cjs
+
 
 
 
