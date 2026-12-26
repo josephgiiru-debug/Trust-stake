@@ -24,9 +24,9 @@ jobs:
           const lines = src.split("\n");
 
           let line = 1, i = 0, n = src.length;
-          let mode = "code"; // code | sq | dq | lc | bc | tpl
-          const stack = []; // { type: '{'|'('|'['|'${', line, tplDepth }
-          let tplExprDepth = 0;
+          let mode = "code";
+          const stack = [];
+          let mismatches = 0;
 
           function prevNonWs() {
             for (let j = i - 1; j >= 0; j--) {
@@ -37,9 +37,14 @@ jobs:
 
           while (i < n) {
             const ch = src[i], nxt = src[i + 1];
+
+            if (mode === "lc") {
+              if (ch === "\n") { mode = "code"; line++; }
+              i++;
+              continue;
+            }
             if (ch === "\n") { line++; i++; continue; }
 
-            if (mode === "lc") { i++; continue; }
             if (mode === "bc") {
               if (ch === "*" && nxt === "/") { mode = "code"; i += 2; } else i++;
               continue;
@@ -67,7 +72,6 @@ jobs:
               continue;
             }
 
-            // mode === "code"
             if (ch === "/" && nxt === "/") { mode = "lc"; i += 2; continue; }
             if (ch === "/" && nxt === "*") { mode = "bc"; i += 2; continue; }
             if (ch === "'") { mode = "sq"; i++; continue; }
@@ -79,12 +83,11 @@ jobs:
               continue;
             }
             if (ch === "/" && /[=(,[!&?:;{}~^+-]/.test(prevNonWs())) {
-              // skip regex literal
               i++;
               let inClass = false;
               while (i < n) {
                 const c = src[i];
-                if (c === "\n") { line++; break; }
+                if (c === "\n") { line++; mode = "code"; break; }
                 if (c === "\\") { i += 2; continue; }
                 if (c === "[") inClass = true;
                 else if (c === "]") inClass = false;
@@ -103,16 +106,16 @@ jobs:
                 mode = "tpl";
               } else if (stack.length && stack[stack.length - 1].type === want) {
                 stack.pop();
-              } else {
+              } else if (mismatches < 10) {
+                mismatches++;
                 console.log(`MISMATCH ${ch} at HTML ${start + line - 1} (top=${JSON.stringify(stack.slice(-1)[0])})`);
               }
             }
             i++;
           }
 
-          console.log("Final mode:", mode);
-          console.log("Remaining stack (last 10):");
-          for (const item of stack.slice(-10)) {
+          console.log("Final mode:", mode, "| stack length:", stack.length);
+          for (const item of stack.slice(-12)) {
             console.log(`  ${item.type} opened at HTML ${start + item.line - 1}: ${lines[item.line - 1]}`);
           }
           if (stack.length) {
@@ -122,4 +125,6 @@ jobs:
           process.exit(1);
           EOF
           node /tmp/scan.cjs
+
+
 
