@@ -351,6 +351,37 @@ footer nav {
   padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   z-index: 60 !important;
 }
+/* High-contrast text + tab/link rescue (paste right above </style>) */
+.brand-mark,
+.brand-mark *,
+[class*="tab"],
+[role="tab"],
+a.btn,
+button.link,
+.open-arena,
+[data-action*="arena"] {
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+nav a,
+nav button,
+.tabs button,
+.subnav button {
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+nav a[aria-selected="true"],
+nav button[aria-selected="true"],
+nav a.active,
+nav button.active,
+nav button.on,
+.tabs button.active,
+.tabs button.on {
+  background: linear-gradient(135deg, #22d3ee, #a3e635) !important;
+  color: #051018 !important;
+}
 </style>
 </head>
 <body data-role="buyer">
